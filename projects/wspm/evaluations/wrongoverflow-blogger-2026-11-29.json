@@ -1,0 +1,499 @@
+{
+  "schema_version": "1.0.0",
+  "record_status": "final",
+  "assessment_id": "wrongoverflow-blogger-2026-11-29",
+  "service_id": "wrongoverflow-blogger",
+  "assessed_at": "2026-11-29T22:58:30+09:00",
+  "template_version": "1.0.0",
+  "cohort_id": "user-selected-2026-11-29",
+  "analyst": {
+    "kind": "ai_assisted",
+    "model": "GPT-6 Astra Pro",
+    "review": "分担した一次資料調査とAIによる整合性レビューを実施。人間の承認・内部運用の監査は未実施。"
+  },
+  "target": {
+    "name": "WrongOverflow on Blogger",
+    "url": "https://wrongoverflow.blogspot.com/",
+    "scope": "blog",
+    "audience": "日本の一般読者",
+    "essential_functions": [
+      "既存公開記事の本文の無料閲覧",
+      "理解に必要な画像と数式の閲覧"
+    ],
+    "price_condition": "日本の一般読者が対象の既存公開記事を無料で閲覧できること。作者の任意契約・設定は未確認。",
+    "current_status": "partially_verified",
+    "current_status_reason": "本文HTMLとJS本体は取得できるが、ブラウザ上の数式表示、全画像、地域別到達は未検査。",
+    "rating_horizon_years": 3,
+    "event_definition": "定義した主要閲覧機能のいずれかが連続30日利用不能となり、閾値に達した最初の時点。個別記事の削除・公式移転も対象範囲に従って判定する。",
+    "allowed_outage_days": 30,
+    "successor_rule": "本人の公式移転で本文と必要資産を継承し、元URLまたは事前指定の告知先から発見可能"
+  },
+  "sources": [
+    {
+      "id": "B1",
+      "url": "https://wrongoverflow.blogspot.com/",
+      "title": "WrongOverflow 公開トップ",
+      "publisher": "ブログ運営者 / Blogger",
+      "published_at": null,
+      "retrieved_at": "2026-11-29",
+      "type": "direct_observation",
+      "claim": "HTTP 200。標準Blogspot URL、RSS、Blogger側JSとGitHub PagesのMathJax参照を確認。",
+      "limitations": [
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。",
+        "資料採取セッション: 2026-11-29T22:25:55+09:00 から 2026-11-29T22:44:06+09:00。個別資料の取得時刻は未保存。"
+      ]
+    },
+    {
+      "id": "B2",
+      "url": "https://wrongoverflow.blogspot.com/feeds/posts/default?alt=rss",
+      "title": "WrongOverflow RSS",
+      "publisher": "ブログ運営者 / Blogger",
+      "published_at": null,
+      "retrieved_at": "2026-11-29",
+      "type": "direct_observation",
+      "claim": "HTTP 200、配信5件。先頭descriptionには長い本文HTMLが含まれる。",
+      "limitations": [
+        "画像本体・テーマ・外部資産の完全バックアップを保証しない。",
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。",
+        "資料採取セッション: 2026-11-29T22:25:55+09:00 から 2026-11-29T22:44:06+09:00。個別資料の取得時刻は未保存。"
+      ]
+    },
+    {
+      "id": "B3",
+      "url": "https://wrongoverflow.blogspot.com/2026/11/blog-post_28.html",
+      "title": "公開記事A（数式を含むサンプル）",
+      "publisher": "ブログ運営者 / Blogger",
+      "published_at": "2026-11-28",
+      "retrieved_at": "2026-11-29",
+      "type": "direct_observation",
+      "claim": "HTTP 200。生のTeX記法、GitHub PagesのMathJax本体・フォント設定、Blogger画像参照を確認。",
+      "limitations": [
+        "ブラウザ上での数式整形・画像表示は未検査。",
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。",
+        "資料採取セッション: 2026-11-29T22:25:55+09:00 から 2026-11-29T22:44:06+09:00。個別資料の取得時刻は未保存。"
+      ]
+    },
+    {
+      "id": "B4",
+      "url": "https://wrongoverflow.blogspot.com/2026/11/blog-post.html",
+      "title": "公開記事B（別サンプル）",
+      "publisher": "ブログ運営者 / Blogger",
+      "published_at": null,
+      "retrieved_at": "2026-11-29",
+      "type": "direct_observation",
+      "claim": "HTTP 200。本文HTMLと同じMathJax外部参照を確認。",
+      "limitations": [
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。",
+        "資料採取セッション: 2026-11-29T22:25:55+09:00 から 2026-11-29T22:44:06+09:00。個別資料の取得時刻は未保存。"
+      ]
+    },
+    {
+      "id": "B5",
+      "url": "https://sugishun-tech.github.io/wrongoverflow-assets/mathjax/tex-svg.js",
+      "title": "ブログが読み込むMathJax JavaScript",
+      "publisher": "sugishun-tech / GitHub Pages",
+      "published_at": null,
+      "retrieved_at": "2026-11-29",
+      "type": "direct_observation",
+      "claim": "HTTP 200、Content-Type application/javascript、1849625 bytes。",
+      "limitations": [
+        "フォント・追加動的ロード・実行結果・管理権限は未確認。",
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。",
+        "資料採取セッション: 2026-11-29T22:25:55+09:00 から 2026-11-29T22:44:06+09:00。個別資料の取得時刻は未保存。"
+      ]
+    },
+    {
+      "id": "B6",
+      "url": "https://support.google.com/blogger/answer/41387?hl=ja",
+      "title": "ブログをバックアップまたはインポートする",
+      "publisher": "Google Blogger ヘルプ",
+      "published_at": null,
+      "retrieved_at": "2026-11-29",
+      "type": "official_document",
+      "claim": "コンテンツのGoogleデータエクスポート、feed.atom等のインポート、テーマの別途バックアップを説明。",
+      "limitations": [
+        "対象ブログでの実行履歴を示さない。",
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。",
+        "資料採取セッション: 2026-11-29T22:25:55+09:00 から 2026-11-29T22:44:06+09:00。個別資料の取得時刻は未保存。"
+      ]
+    },
+    {
+      "id": "B7",
+      "url": "https://support.google.com/accounts/answer/12418290?hl=en",
+      "title": "Inactive Google Account Policy",
+      "publisher": "Google Account Help",
+      "published_at": null,
+      "retrieved_at": "2026-11-29",
+      "type": "official_document",
+      "claim": "個人Googleアカウントの2年以上の非利用について削除権限を規定し、活動・適用範囲・例外を説明。",
+      "limitations": [
+        "Bloggerの更新停止2年で必ず削除という規則ではない。対象のアカウント種別・活動・設定は不明。",
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。",
+        "資料採取セッション: 2026-11-29T22:25:55+09:00 から 2026-11-29T22:44:06+09:00。個別資料の取得時刻は未保存。"
+      ]
+    },
+    {
+      "id": "B8",
+      "url": "https://support.google.com/blogger/answer/10331841?hl=ja",
+      "title": "ブログを削除または復元する",
+      "publisher": "Google Blogger ヘルプ",
+      "published_at": null,
+      "retrieved_at": "2026-11-29",
+      "type": "official_document",
+      "claim": "削除後の復元可能期間と、完全削除時の復元不能を説明。",
+      "limitations": [
+        "本人が削除を予定していることを示さない。",
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。",
+        "資料採取セッション: 2026-11-29T22:25:55+09:00 から 2026-11-29T22:44:06+09:00。個別資料の取得時刻は未保存。"
+      ]
+    },
+    {
+      "id": "B9",
+      "url": "https://support.google.com/blogger/answer/42673?hl=ja",
+      "title": "ブログに対する権限を制御する",
+      "publisher": "Google Blogger ヘルプ",
+      "published_at": null,
+      "retrieved_at": "2026-11-29",
+      "type": "official_document",
+      "claim": "管理者の追加とブログの所有者移行の手順を説明。",
+      "limitations": [
+        "対象ブログの管理者人数や独立した認証経路を示さない。",
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。",
+        "資料採取セッション: 2026-11-29T22:25:55+09:00 から 2026-11-29T22:44:06+09:00。個別資料の取得時刻は未保存。"
+      ]
+    },
+    {
+      "id": "B10",
+      "url": "https://www.blogger.com/about/?hl=en",
+      "title": "Blogger official introduction",
+      "publisher": "Google / Blogger",
+      "published_at": null,
+      "retrieved_at": "2026-11-29",
+      "type": "official_document",
+      "claim": "Blogspotドメインと独自ドメイン、ホストされた投稿・画像の公開機能を説明。",
+      "limitations": [
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。",
+        "資料採取セッション: 2026-11-29T22:25:55+09:00 から 2026-11-29T22:44:06+09:00。個別資料の取得時刻は未保存。"
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "id": "B-O1",
+      "observed_at": "2026-11-29T22:44:06+09:00",
+      "method": "Unauthenticated public HTTP GET and HTML/RSS parsing",
+      "scope": "トップの公開HTTPと依存参照",
+      "result": "pass",
+      "source_ids": [
+        "B1"
+      ],
+      "details": "観測区間: 2026-11-29T22:25:55+09:00 から 2026-11-29T22:44:06+09:00。observed_atは観測セッションの締切。結果: {\"bytes\": 150468, \"canonical_url\": \"https://wrongoverflow.blogspot.com/\", \"http_status\": 200, \"scripts\": [\"https://sugishun-tech.github.io/wrongoverflow-assets/mathjax/tex-svg.js\", \"https://www.gstatic.com/external_hosted/clipboardjs/clipboard.min.js\", \"https://resources.blogblog.com/blogblog/data/res/2406901195-indie_compiled.js\", \"https://www.blogger.com/static/v1/widgets/3147741703-widgets.js\"]}",
+      "limitations": [
+        "単回観測",
+        "検索サービスopenではDisabledErrorだったが公開HTTP取得は成功",
+        "スクリプト実行は未検査",
+        "個別の取得時刻は未保存。セッション区間より細かい時刻精度は主張しない。"
+      ]
+    },
+    {
+      "id": "B-O2",
+      "observed_at": "2026-11-29T22:44:06+09:00",
+      "method": "Unauthenticated public HTTP GET and HTML/RSS parsing",
+      "scope": "RSS",
+      "result": "pass",
+      "source_ids": [
+        "B2"
+      ],
+      "details": "観測区間: 2026-11-29T22:25:55+09:00 から 2026-11-29T22:44:06+09:00。observed_atは観測セッションの締切。結果: {\"entry_count\": 5, \"first_description_chars\": 21431, \"http_status\": 200, \"newest_published_at\": \"2026-11-28T22:01:11+09:00\", \"oldest_feed_item_published_at\": \"2026-11-21T17:50:13+09:00\"}",
+      "limitations": [
+        "全記事・全資産・設定を含むバックアップとは確認していない",
+        "個別の取得時刻は未保存。セッション区間より細かい時刻精度は主張しない。"
+      ]
+    },
+    {
+      "id": "B-O3",
+      "observed_at": "2026-11-29T22:44:06+09:00",
+      "method": "Unauthenticated public HTTP GET and HTML/RSS parsing",
+      "scope": "記事2件のHTML",
+      "result": "pass",
+      "source_ids": [
+        "B3",
+        "B4"
+      ],
+      "details": "観測区間: 2026-11-29T22:25:55+09:00 から 2026-11-29T22:44:06+09:00。observed_atは観測セッションの締切。結果: {\"bytes\": [161069, 137331], \"http_statuses\": [200, 200], \"image_hosts\": [\"blogger.googleusercontent.com\"], \"mathjax_font_path_setting\": \"https://sugishun-tech.github.io/wrongoverflow-assets/mathjax-newcm-font\", \"raw_tex_open_delimiters_in_article_A\": 234, \"server_rendered_mjx_container_count_in_article_A\": 0}",
+      "limitations": [
+        "HTML観測だけでは数式・画像の表示成功を保証しない",
+        "フォント本体・動的依存は未取得",
+        "測定環境の所在地は未確認",
+        "個別の取得時刻は未保存。セッション区間より細かい時刻精度は主張しない。"
+      ]
+    },
+    {
+      "id": "B-O4",
+      "observed_at": "2026-11-29T22:44:06+09:00",
+      "method": "Unauthenticated public HTTP GET and HTML/RSS parsing",
+      "scope": "参照されるMathJax本体",
+      "result": "pass",
+      "source_ids": [
+        "B5"
+      ],
+      "details": "観測区間: 2026-11-29T22:25:55+09:00 から 2026-11-29T22:44:06+09:00。observed_atは観測セッションの締切。結果: {\"bytes\": 1849625, \"content_type\": \"application/javascript; charset=utf-8\", \"http_status\": 200}",
+      "limitations": [
+        "ブラウザ上の実行、フォント追加読込、資産の管理権限、フォールバックを未確認",
+        "個別の取得時刻は未保存。セッション区間より細かい時刻精度は主張しない。"
+      ]
+    }
+  ],
+  "ratings": [
+    {
+      "axis": "A",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "B1",
+        "B5",
+        "B10"
+      ],
+      "reason": "標準Blogspot URLに独自ドメイン更新は要しないが、GitHub側を含む本人の契約・必須費用の全体は不明。",
+      "unknowns": [
+        "Google/GitHub側の契約・費用",
+        "任意サービス支払い",
+        "将来の料金条件"
+      ]
+    },
+    {
+      "axis": "B",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "B1",
+        "B3"
+      ],
+      "reason": "Blogger上での本文配信は確認したが、アカウント維持・数式資産・障害対応を含む必要作業量と本人の供給能力は確認していない。",
+      "unknowns": [
+        "必要作業量",
+        "MathJax・フォントの保守担当",
+        "本人の時間・技能",
+        "不在時の対応"
+      ]
+    },
+    {
+      "axis": "C",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "B2"
+      ],
+      "reason": "最近の公開活動は観測したが、継続理由や3年間の保持・削除方針を確認した証拠にはしない。",
+      "unknowns": [
+        "継続目的",
+        "保持・削除方針",
+        "終了判断の条件"
+      ]
+    },
+    {
+      "axis": "D",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "B9"
+      ],
+      "reason": "GoogleとGitHubの管理権限・回復・継承の実設定は未確認。",
+      "unknowns": [
+        "管理者数",
+        "独立した認証経路",
+        "回復・引継ぎ手順"
+      ]
+    },
+    {
+      "axis": "E",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "B2",
+        "B3",
+        "B5",
+        "B6"
+      ],
+      "reason": "公開本文HTMLとJS本体の取得は成立したが、必要な画像・テーマ・フォント・設定を本人が保持し再構築できることは未確認。",
+      "unknowns": [
+        "完全な必要材料",
+        "再構築手順",
+        "担当者",
+        "数式を含む機能試験"
+      ]
+    },
+    {
+      "axis": "F",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [],
+      "reason": "監視、復旧時間、別環境での復元実績を公開情報では確認できない。",
+      "unknowns": [
+        "機能監視",
+        "復旧手順",
+        "許容時間内の復旧試験"
+      ]
+    },
+    {
+      "axis": "G",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "B3",
+        "B5"
+      ],
+      "reason": "MathJaxとフォント設定がGitHub Pagesを参照する依存は確認した。代替表示や予備資産の有無は未確認なので、未成立・不存在や脆弱性確定として減点しない。",
+      "unknowns": [
+        "依存喪失時の代替手段の有無",
+        "予備資産",
+        "ブラウザ実行",
+        "動的依存の全体"
+      ]
+    },
+    {
+      "axis": "H",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "B6"
+      ],
+      "reason": "公式の保存手段と、本人の独立保管・完全復元実施は別。",
+      "unknowns": [
+        "バックアップ日時",
+        "独立保管",
+        "画像・設定を含む復元結果"
+      ]
+    },
+    {
+      "axis": "I",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "B2",
+        "B5",
+        "B6"
+      ],
+      "reason": "公開本文・一部資産の取得と公式取出し手段は確認したが、本人の必要材料・権利・担当・費用・移転先が揃うかは未確認。",
+      "unknowns": [
+        "完全な移転材料",
+        "権利条件",
+        "担当",
+        "費用・時間",
+        "移転先"
+      ]
+    },
+    {
+      "axis": "J",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "B1",
+        "B2"
+      ],
+      "reason": "現在のBlogspot URLとRSSの到達は確認したが、その維持・回復能力や独立した移転告知経路は未確認。",
+      "unknowns": [
+        "到達経路の維持・回復",
+        "独立した告知先",
+        "記事対応表",
+        "地域別到達"
+      ]
+    },
+    {
+      "axis": "K",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "B7"
+      ],
+      "reason": "Googleアカウントの種別・活動・通知、および全素材の権利処理は未確認。",
+      "unknowns": [
+        "個人/組織アカウントの別",
+        "実際の活動状況",
+        "アカウント通知",
+        "権利処理"
+      ]
+    },
+    {
+      "axis": "L",
+      "value": null,
+      "status": "not_applicable",
+      "evidence_basis": "not_applicable",
+      "source_ids": [],
+      "reason": "既存記事の閲覧には新規投稿や読者増加を必須条件としない。",
+      "unknowns": []
+    }
+  ],
+  "forecast": {
+    "metric": "functional_survival",
+    "kind": "unavailable",
+    "validation_status": "none",
+    "reason": "同じ本文・数式継続条件で追跡した比較集団も学習モデルもない。Bloggerの運営年数を当該ブログの生存確率へ変換しない。",
+    "conditioning": "評価時点で定義した全主要機能を利用できることを条件とする。ただし今回の実測は部分確認で、数値予測は作成しない。",
+    "horizons": [
+      {
+        "years": 1,
+        "probability": null
+      },
+      {
+        "years": 3,
+        "probability": null
+      },
+      {
+        "years": 5,
+        "probability": null
+      },
+      {
+        "years": 10,
+        "probability": null
+      }
+    ],
+    "assumptions": [],
+    "model_artifact": null
+  },
+  "decision": {
+    "usage": "use_with_conditions",
+    "usage_reason": "公開本文と一部資産の取得は成立したが、完全な移転・復元能力は未確認。独立保存と数式を含む再現性の確認を条件に時間投入を判断する。",
+    "conditions": [
+      "本文・画像・テーマ・MathJax・フォントの独立保存範囲確認",
+      "GitHub側取得不能時の数式表示試験",
+      "Google/GitHubの認証回復確認",
+      "公式移転の告知経路確認"
+    ],
+    "investment": "not_assessed",
+    "investment_reason": "金融商品の権利・価格・条件が指定されていない。",
+    "critical_risks": [
+      "GitHub PagesのMathJaxまたはフォント喪失から数式の整形表示不能（条件付きの経路。現在の故障・不備を確認したという意味ではない）",
+      "Googleアカウントの管理権限喪失・削除から編集回復不能またはブログ喪失（条件付きの経路。現在の故障・不備を確認したという意味ではない）",
+      "ブログの完全削除から本文・到達経路の喪失（条件付きの経路。現在の故障・不備を確認したという意味ではない）",
+      "本文だけの保存から画像・テーマ・数式資産の再現不能（条件付きの経路。現在の故障・不備を確認したという意味ではない）"
+    ],
+    "next_checks": [
+      "MathJax・フォントを含む一式から記事を別環境で再現",
+      "GitHub側への接続を止めて表示を確認",
+      "本人がGoogle/GitHubの回復手段・管理者を確認",
+      "利用条件変更や資産404、数式劣化、アカウント通知があれば新評価"
+    ]
+  },
+  "review": {
+    "recommended_date": null,
+    "triggers": [
+      "正式な終了・機能縮小・料金または利用条件の変更",
+      "主要機能の長期障害、依存先の廃止、管理権限やデータの喪失",
+      "運営・保管・復元・移転に関する新しい一次資料や実測結果"
+    ],
+    "scheduled": false
+  },
+  "report_path": "reports/wrongoverflow-blogger-2026-11-29.md"
+}

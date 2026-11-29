@@ -1,0 +1,397 @@
+{
+  "schema_version": "1.0.0",
+  "record_status": "final",
+  "assessment_id": "nostr-relay-jp-2026-11-29",
+  "service_id": "nostr-relay-jp",
+  "assessed_at": "2026-11-29T22:58:30+09:00",
+  "template_version": "1.0.0",
+  "cohort_id": "user-selected-2026-11-29",
+  "analyst": {
+    "kind": "ai_assisted",
+    "model": "GPT-6 Astra Pro",
+    "review": "分担した一次資料調査とAIによる整合性レビューを実施。人間の承認・内部運用の監査は未実施。"
+  },
+  "target": {
+    "name": "relay-jp.nostr.wirednet.jp",
+    "url": "wss://relay-jp.nostr.wirednet.jp",
+    "scope": "relay",
+    "audience": "評価日時点の利用条件を満たす日本国内の一般利用者。検査実行環境の送信元地域は未確認。",
+    "essential_functions": [
+      "規約に適合するkind:1公開投稿の受付",
+      "同リレーが受理・保持するkind:1イベントの購読・取得"
+    ],
+    "price_condition": "料金変更は許容する。無料利用の将来継続は別指標。",
+    "current_status": "partially_verified",
+    "current_status_reason": "初期クエリによるkind:1イベント1件の読み取りだけを確認。投稿とライブ購読を含む全必須機能の現在充足は不明。",
+    "rating_horizon_years": 3,
+    "event_definition": "必須機能のいずれかが連続30日利用できなくなり、30日に達した最初の時点。",
+    "allowed_outage_days": 30,
+    "successor_rule": "公式移転または元リレー運営の実質的な継承。無関係の別リレーを除く。 必須の投稿・購読機能を引き継ぎ、元URLまたは指定した運営ページから30日の許容期間内に到達できること。 元URLまたは https://relay.nostr.wirednet.jp/index.html からたどれる。"
+  },
+  "sources": [
+    {
+      "id": "S1",
+      "url": "https://relay-jp.nostr.wirednet.jp/",
+      "title": "Relay Information Document (NIP-11 response)",
+      "publisher": "relay-jp.nostr.wirednet.jp operator",
+      "published_at": null,
+      "retrieved_at": "2026-11-29T13:25:34Z",
+      "type": "direct_observation",
+      "claim": "HTTP 200でNIP-11 JSONを取得。strfryの版と対応NIP・上限を自己申告。retention・fees・terms_of_serviceのキーは取得文書にない。",
+      "limitations": [
+        "仕様適合、実行バイナリ、永久保存、無料提供の将来継続は検証していない。",
+        "同日の別の公開Web取得経路では403。時刻は未保存、経路差の原因も未特定。直接HTTPとWebSocketの成功と分けて扱う。"
+      ]
+    },
+    {
+      "id": "S2",
+      "url": "https://relay.nostr.wirednet.jp/index.html",
+      "title": "Nostr Feeds and Japanese relay terms of service",
+      "publisher": "imksoo / wirednet.jp relay operator",
+      "published_at": null,
+      "retrieved_at": "2026-11-29T13:28:26Z",
+      "type": "operator_statement",
+      "claim": "当該リレーを含む利用規約が配信HTML内に存在。投稿非表示判断、障害による破損・停止、規約改定を説明。運営ページは日本向け提供と公開名を示す。",
+      "limitations": [
+        "published_atは日本語規約の表示更新日。全文HTMLの保存・法的適合の監査はしていない。"
+      ]
+    },
+    {
+      "id": "S3",
+      "url": "https://github.com/nostr-protocol/nips/blob/master/01.md",
+      "title": "NIP-01 Basic protocol flow description",
+      "publisher": "nostr-protocol / NIPs contributors",
+      "published_at": null,
+      "retrieved_at": "2026-11-29",
+      "type": "official_document",
+      "claim": "イベントのハッシュと署名、REQフィルタ、EOSE、CLOSEを規定。接続成功と書込み受付は区別される。",
+      "limitations": [
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。"
+      ]
+    },
+    {
+      "id": "S4",
+      "url": "https://github.com/nostr-protocol/nips/blob/master/11.md",
+      "title": "NIP-11 Relay Information Document",
+      "publisher": "nostr-protocol / NIPs contributors",
+      "published_at": null,
+      "retrieved_at": "2026-11-29",
+      "type": "official_document",
+      "claim": "同じリレーURIへのAccept application/nostr+json要求で能力や連絡先を取得する。フィールドは省略可能。",
+      "limitations": [
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。"
+      ]
+    },
+    {
+      "id": "S5",
+      "url": "https://github.com/nostr-protocol/nips/blob/master/65.md",
+      "title": "NIP-65 Relay List Metadata",
+      "publisher": "nostr-protocol / NIPs contributors",
+      "published_at": null,
+      "retrieved_at": "2026-11-29",
+      "type": "official_document",
+      "claim": "kind10002で利用者の読み書き先リレーを公表する。複数の接続先を記述する仕組みであり、全イベントの永久保存保証ではない。",
+      "limitations": [
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。"
+      ]
+    },
+    {
+      "id": "S6",
+      "url": "https://github.com/hoytech/strfry",
+      "title": "strfry official source and operating documentation",
+      "publisher": "hoytech / strfry contributors",
+      "published_at": null,
+      "retrieved_at": "2026-11-29",
+      "type": "official_document",
+      "claim": "公開ソース、構築手順、JSONLのインポート・エクスポートがある。",
+      "limitations": [
+        "当該リレーの本番設定、全データ保有、バックアップ・移行の実施を意味しない。",
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。"
+      ]
+    },
+    {
+      "id": "S7",
+      "url": "wss://relay-jp.nostr.wirednet.jp",
+      "title": "指定Nostrリレーの読み取り専用WebSocket観測",
+      "publisher": "WSPM観測",
+      "published_at": null,
+      "retrieved_at": "2026-11-29T13:26:28.151191+00:00",
+      "type": "direct_observation",
+      "claim": "REQ kind1 limit1に対してEVENT1件とEOSEを受領、CLOSEを送信。イベントIDの再計算は一致。",
+      "limitations": [
+        "投稿・AUTHは未実施。Schnorr署名とライブ購読は未検証。本文・公開鍵・イベントID・署名を保存しない。"
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "id": "NOSTR-O0",
+      "observed_at": "2026-11-29T13:25:34.064158+00:00",
+      "method": "認証なしの公開HTTP GET",
+      "scope": "NIP-11 metadata only",
+      "result": "pass",
+      "source_ids": [
+        "S1",
+        "S4"
+      ],
+      "details": "{\"finished_at\": null, \"request\": {\"accept\": \"application/nostr+json\", \"url\": \"https://relay-jp.nostr.wirednet.jp/\"}, \"result\": {\"content_type\": \"application/json\", \"fees_field_present\": false, \"http_status\": 200, \"limitation\": {\"max_limit\": 200, \"max_message_length\": 131072, \"max_subscriptions\": 8}, \"retention_field_present\": false, \"software\": \"git+https://github.com/hoytech/strfry.git\", \"supported_nips\": [1, 2, 4, 9, 11, 22, 28, 40, 70, 77], \"terms_of_service_field_present\": false, \"version\": \"1.0.4-2-g5a950be\"}, \"started_at\": \"2026-11-29T13:25:34.064158+00:00\"}",
+      "limitations": [
+        "自己申告メタデータを取得した観測。能力すべての実証ではない。",
+        "observed_atは採取開始時刻。個別の完了時刻は保存していない。調査セッションは評価の情報締切前に完了。"
+      ]
+    },
+    {
+      "id": "NOSTR-O1",
+      "observed_at": "2026-11-29T13:26:28.151191+00:00",
+      "method": "認証なしの読み取り専用WebSocket REQ",
+      "scope": "One read-only WebSocket subscription; no authentication, publication, scan or load test",
+      "result": "pass",
+      "source_ids": [
+        "S7",
+        "S3"
+      ],
+      "details": "{\"finished_at\": \"2026-11-29T13:26:28.151191+00:00\", \"request\": {\"filter\": {\"kinds\": [1], \"limit\": 1, \"until\": 1795958786}, \"max_message_bytes\": 262144, \"max_messages\": 5, \"message\": \"REQ\", \"open_timeout_seconds\": 15, \"read_deadline_seconds\": 10, \"url\": \"wss://relay-jp.nostr.wirednet.jp\", \"websockets_version\": \"16.0\"}, \"result\": {\"auth_sent\": false, \"eose_received\": true, \"event_id_hash_matches\": true, \"event_publish_sent\": false, \"events_received\": 1, \"schnorr_signature_verified\": false, \"subscription_close_sent\": true, \"websocket_connected\": true}, \"started_at\": \"2026-11-29T13:26:19.263701+00:00\"}",
+      "limitations": [
+        "投稿受付、継続稼働率、全履歴の完全性、Schnorr署名、全地域からの利用は未検証。"
+      ]
+    },
+    {
+      "id": "NOSTR-O3",
+      "observed_at": "2026-11-29T13:28:26.882963+00:00",
+      "method": "認証なしの公開HTTP GET",
+      "scope": "Operator policy text embedded in served HTML",
+      "result": "pass",
+      "source_ids": [
+        "S2"
+      ],
+      "details": "{\"finished_at\": null, \"request\": null, \"result\": {\"http_status\": 200, \"policy_displayed_update_date\": \"2023-05-14\", \"policy_language\": \"Japanese\", \"target_relay_explicitly_in_scope\": true}, \"started_at\": \"2026-11-29T13:28:26.882963+00:00\"}",
+      "limitations": [
+        "レスポンス先頭最大3000000バイト内から該当規約を確認。投稿本文は収集・保存していない。",
+        "observed_atは採取開始時刻。個別の完了時刻は保存していない。調査セッションは評価の情報締切前に完了。"
+      ]
+    }
+  ],
+  "ratings": [
+    {
+      "axis": "A",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "S1",
+        "S2"
+      ],
+      "reason": "運営費、予算、財源、支払継承を確認できない。 軸全体の評定に必要な情報が不足。部分的な観測事実は観測・事実欄に残し、0点の代用にしない。",
+      "unknowns": [
+        "運営費、予算、財源、支払継承を確認できない。"
+      ]
+    },
+    {
+      "axis": "B",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "S2"
+      ],
+      "reason": "必要工数と担当可能時間、障害対応体制を確認できない。 軸全体の評定に必要な情報が不足。部分的な観測事実は観測・事実欄に残し、0点の代用にしない。",
+      "unknowns": [
+        "必要工数と担当可能時間、障害対応体制を確認できない。"
+      ]
+    },
+    {
+      "axis": "C",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "S2"
+      ],
+      "reason": "日本向け提供目的と運営窓口は公表されているが、過去の説明と現在の配信から現在の継続判断・資源配分方針までは確認できない。 軸全体の評定に必要な情報が不足。部分的な観測事実は観測・事実欄に残し、0点の代用にしない。",
+      "unknowns": [
+        "日本向け提供目的と運営窓口は公表されているが、過去の説明と現在の配信から現在の継続判断・資源配分方針までは確認できない。"
+      ]
+    },
+    {
+      "axis": "D",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "S1",
+        "S2"
+      ],
+      "reason": "公開窓口から担当人数・権限継承の実態は推定できない。 軸全体の評定に必要な情報が不足。部分的な観測事実は観測・事実欄に残し、0点の代用にしない。",
+      "unknowns": [
+        "公開窓口から担当人数・権限継承の実態は推定できない。"
+      ]
+    },
+    {
+      "axis": "E",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "S1",
+        "S6"
+      ],
+      "reason": "OSS実装の自己申告と構築資料は確認。当該構成の設定・依存物・変更担当を確保し、修正・再構築できるかは不明。 軸全体の評定に必要な情報が不足。部分的な観測事実は観測・事実欄に残し、0点の代用にしない。",
+      "unknowns": [
+        "OSS実装の自己申告と構築資料は確認。当該構成の設定・依存物・変更担当を確保し、修正・再構築できるかは不明。"
+      ]
+    },
+    {
+      "axis": "F",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "S7"
+      ],
+      "reason": "一度の接続成功から、監視・復旧時間・冗長化は分からない。 軸全体の評定に必要な情報が不足。部分的な観測事実は観測・事実欄に残し、0点の代用にしない。",
+      "unknowns": [
+        "一度の接続成功から、監視・復旧時間・冗長化は分からない。"
+      ]
+    },
+    {
+      "axis": "G",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "S1"
+      ],
+      "reason": "現在の上流配信基盤・契約・代替設備・共通障害点は不明。 軸全体の評定に必要な情報が不足。部分的な観測事実は観測・事実欄に残し、0点の代用にしない。",
+      "unknowns": [
+        "現在の上流配信基盤・契約・代替設備・共通障害点は不明。"
+      ]
+    },
+    {
+      "axis": "H",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "S1",
+        "S2"
+      ],
+      "reason": "保持方針・独立バックアップ・復元試験・復旧時点は不明。 軸全体の評定に必要な情報が不足。部分的な観測事実は観測・事実欄に残し、0点の代用にしない。",
+      "unknowns": [
+        "保持方針・独立バックアップ・復元試験・復旧時点は不明。"
+      ]
+    },
+    {
+      "axis": "I",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "S3",
+        "S6"
+      ],
+      "reason": "標準イベントと実装の入出力手段は確認。対象の必要データ・設定・権限・費用・担当を揃えて移転できるかは不明。 軸全体の評定に必要な情報が不足。部分的な観測事実は観測・事実欄に残し、0点の代用にしない。",
+      "unknowns": [
+        "標準イベントと実装の入出力手段は確認。対象の必要データ・設定・権限・費用・担当を揃えて移転できるかは不明。"
+      ]
+    },
+    {
+      "axis": "J",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "S7"
+      ],
+      "reason": "当日のTLS・WebSocket到達を確認。現在のドメイン更新作業と権限を維持できるかは不明で、代替経路も未検証。 軸全体の評定に必要な情報が不足。部分的な観測事実は観測・事実欄に残し、0点の代用にしない。",
+      "unknowns": [
+        "当日のTLS・WebSocket到達を確認。現在のドメイン更新作業と権限を維持できるかは不明で、代替経路も未検証。"
+      ]
+    },
+    {
+      "axis": "K",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "S2"
+      ],
+      "reason": "利用規約は存在するが、上流契約適合と継続対応能力は未確認。 軸全体の評定に必要な情報が不足。部分的な観測事実は観測・事実欄に残し、0点の代用にしない。",
+      "unknowns": [
+        "利用規約は存在するが、上流契約適合と継続対応能力は未確認。"
+      ]
+    },
+    {
+      "axis": "L",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "S7"
+      ],
+      "reason": "イベント1件の配信は確認。必要な投稿・相手の網羅性と将来の参加規模は不明。 軸全体の評定に必要な情報が不足。部分的な観測事実は観測・事実欄に残し、0点の代用にしない。",
+      "unknowns": [
+        "イベント1件の配信は確認。必要な投稿・相手の網羅性と将来の参加規模は不明。"
+      ]
+    }
+  ],
+  "forecast": {
+    "metric": "functional_survival",
+    "kind": "unavailable",
+    "validation_status": "none",
+    "reason": "現在の全必須機能の充足は部分確認。同一定義の追跡集団、個別の運営資源資料、校正結果も確認できない。",
+    "conditioning": "評価時点で定義した全主要機能を利用できることを条件とする。ただし今回の実測は部分確認で、数値予測は作成しない。",
+    "horizons": [
+      {
+        "years": 1,
+        "probability": null
+      },
+      {
+        "years": 3,
+        "probability": null
+      },
+      {
+        "years": 5,
+        "probability": null
+      },
+      {
+        "years": 10,
+        "probability": null
+      }
+    ],
+    "assumptions": [],
+    "model_artifact": null
+  },
+  "decision": {
+    "usage": "use_with_conditions",
+    "usage_reason": "当日の検査経路で初期クエリの基本読取動作を確認。対象利用者の環境での投稿・ライブ購読・継続利用は未確認。 唯一の投稿経路・保存先とする判断を支える情報は不足。",
+    "conditions": [
+      "別運営者のリレーを併用し、実際の送受信先を確認",
+      "自分の署名済みイベントと必要なメタデータを別途保持",
+      "切替先で必要な相手と過去投稿に到達できるか確認"
+    ],
+    "investment": "not_assessed",
+    "investment_reason": "単一リレーに対応する株式・持分・トークン等を特定していない。投資価値は未評価。",
+    "critical_risks": [
+      "資金・保守・権限継承・復元・保持条件は不明で、単一リレーへの依存損失を確定できない。",
+      "同一wirednet.jp内の複数リレーは独立性を仮定しない。情報不足から終了間近と推定しない。",
+      "NostrのプロトコルやOSSの存在は、このリレーの永久保存・継続運営を保証しない。"
+    ],
+    "next_checks": [
+      "本人の環境で投稿受付とライブ購読を確認する",
+      "別運営者のリレーを併用し、実際の送受信先を確認",
+      "自分の署名済みイベントと必要なメタデータを別途保持",
+      "切替先で必要な相手と過去投稿に到達できるか確認",
+      "保持・復旧・継承・費用の条件が得られたら評価更新"
+    ]
+  },
+  "review": {
+    "recommended_date": null,
+    "triggers": [
+      "正式な終了・機能縮小・料金または利用条件の変更",
+      "主要機能の長期障害、依存先の廃止、管理権限やデータの喪失",
+      "運営・保管・復元・移転に関する新しい一次資料や実測結果"
+    ],
+    "scheduled": false
+  },
+  "report_path": "reports/nostr-relay-jp-2026-11-29.md"
+}

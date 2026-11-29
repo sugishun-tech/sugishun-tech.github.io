@@ -1,0 +1,486 @@
+{
+  "schema_version": "1.0.0",
+  "record_status": "final",
+  "assessment_id": "hatena-anonymous-diary-2026-11-29",
+  "service_id": "hatena-anonymous-diary",
+  "assessed_at": "2026-11-29T22:58:30+09:00",
+  "template_version": "1.0.0",
+  "cohort_id": "user-selected-2026-11-29",
+  "analyst": {
+    "kind": "ai_assisted",
+    "model": "GPT-6 Astra Pro",
+    "review": "分担した一次資料調査とAIによる整合性レビューを実施。人間の承認・内部運用の監査は未実施。"
+  },
+  "target": {
+    "name": "はてな匿名ダイアリー",
+    "url": "https://anond.hatelabo.jp/",
+    "scope": "service",
+    "audience": "日本の利用者による公開記事の閲覧と、はてなIDを用い公開IDを表示しない文章投稿",
+    "essential_functions": [
+      "公開記事本文の閲覧",
+      "正常なはてなIDでの標準的な匿名投稿"
+    ],
+    "price_condition": "公開閲覧はゲスト利用、投稿は正常なはてなIDを利用する標準経路。今回の機能継続評価では料金変更を許容し、無料利用の継続は別指標とする。",
+    "current_status": "partially_verified",
+    "current_status_reason": "公開閲覧の限定的なHTTP読み取りは確認。ログイン・投稿は試していないため、全機能の現在正常性は未確定。",
+    "rating_horizon_years": 3,
+    "event_definition": "対象利用者一般に対し、標準投稿または公開閲覧がサービス全体として連続30日以上利用不能になる。個別の規約違反措置は別に記録する。 終了時刻は連続した機能喪失が30日に達した時点。",
+    "allowed_outage_days": 30,
+    "successor_rule": "公式移転または同一プロジェクトの継承で、必要機能と発見可能な到達経路が維持される場合。無関係な競合サービスへの乗換えは含めない。"
+  },
+  "sources": [
+    {
+      "id": "HA01",
+      "url": "https://anond.hatelabo.jp/",
+      "title": "はてな匿名ダイアリー",
+      "publisher": "株式会社はてな",
+      "published_at": null,
+      "retrieved_at": "2026-11-29T22:25:40+09:00",
+      "type": "direct_observation",
+      "claim": "当日の日付と公開記事リンクをHTTP取得。記事本文の観測はHA12に分けて記録。",
+      "limitations": []
+    },
+    {
+      "id": "HA02",
+      "url": "https://anond.hatelabo.jp/help",
+      "title": "はてな匿名ダイアリーのヘルプ",
+      "publisher": "株式会社はてな",
+      "published_at": null,
+      "retrieved_at": "2026-11-29",
+      "type": "official_document",
+      "claim": "はてなIDによる利用、投稿者IDの非表示、自分の記事の修正・削除、投稿制限・削除窓口を説明。",
+      "limitations": [
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。"
+      ]
+    },
+    {
+      "id": "HA03",
+      "url": "https://policies.hatena.ne.jp/laborule",
+      "title": "はてラボ利用規約",
+      "publisher": "株式会社はてな",
+      "published_at": null,
+      "retrieved_at": "2026-11-29",
+      "type": "official_document",
+      "claim": "ゲストによる閲覧・検索、投稿者の著作権、サービス変更・削除や免責の条項を定める。",
+      "limitations": [
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。",
+        "表示更新日: 2023-05-24。初回公表日とは区別する。"
+      ]
+    },
+    {
+      "id": "HA04",
+      "url": "https://labo.hatenastaff.com/entry/2026/02/24/113231",
+      "title": "はてな匿名ダイアリーのログイン方式を変更しました",
+      "publisher": "はてラボ 開発者ブログ／株式会社はてな",
+      "published_at": "2026-02-24",
+      "retrieved_at": "2026-11-29",
+      "type": "official_document",
+      "claim": "2026-02-20から従来のはてラボログインをはてなIDによる方式へ変更し、スパム対策を強化。",
+      "limitations": [
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。"
+      ]
+    },
+    {
+      "id": "HA05",
+      "url": "https://labo.hatenastaff.com/entry/2026/09/24/150000",
+      "title": "はてな匿名ダイアリーは本日で20周年を迎えました",
+      "publisher": "はてラボ 開発者ブログ／株式会社はてな",
+      "published_at": "2026-09-24",
+      "retrieved_at": "2026-11-29",
+      "type": "official_document",
+      "claim": "20周年を報告し、場の維持に必要な改善継続とスパム・不正利用対策の強化を表明。",
+      "limitations": [
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。"
+      ]
+    },
+    {
+      "id": "HA06",
+      "url": "https://labo.hatenastaff.com/entry/2026/05/28/155652",
+      "title": "はてな匿名ダイアリーで記法に関する不具合を修正しました",
+      "publisher": "はてラボ 開発者ブログ／株式会社はてな",
+      "published_at": "2026-05-28",
+      "retrieved_at": "2026-11-29",
+      "type": "official_document",
+      "claim": "TeX・スーパーpre記法の修正と投稿性能改善を報告。既存記事への適用条件も説明。",
+      "limitations": [
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。"
+      ]
+    },
+    {
+      "id": "HA07",
+      "url": "https://labo.hatenastaff.com/entry/2026/09/30/151500",
+      "title": "はてな匿名ダイアリーがChatGPTから使えるようになりました",
+      "publisher": "はてラボ 開発者ブログ／株式会社はてな",
+      "published_at": "2026-09-30",
+      "retrieved_at": "2026-11-29",
+      "type": "official_document",
+      "claim": "はてなIDで連携する検索・閲覧・投稿経路の追加を告知。今回、その連携の操作試験はしていない。",
+      "limitations": [
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。"
+      ]
+    },
+    {
+      "id": "HA08",
+      "url": "https://labo.hatenastaff.com/entry/2026/07/16/212748",
+      "title": "【復旧済み】はてな匿名ダイアリーが閲覧できない障害が発生していました",
+      "publisher": "はてラボ 開発者ブログ／株式会社はてな",
+      "published_at": "2026-07-16",
+      "retrieved_at": "2026-11-29",
+      "type": "official_document",
+      "claim": "クラウド障害に伴い17時頃から閲覧不能、20:11頃から閲覧可能、21:21頃にクラウド側障害解消と報告。",
+      "limitations": [
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。"
+      ]
+    },
+    {
+      "id": "HA09",
+      "url": "https://maintenance.hatena.ne.jp/m/6267281969512448",
+      "title": "【復旧済み】はてな匿名ダイアリーにアクセスできない障害が発生しています",
+      "publisher": "株式会社はてな・障害メンテナンス情報",
+      "published_at": "2026-07-16",
+      "retrieved_at": "2026-11-29",
+      "type": "official_document",
+      "claim": "同日のクラウド障害と21:24時点の正常利用への復旧を報告。独立した二件目の障害として数えない。",
+      "limitations": [
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。"
+      ]
+    },
+    {
+      "id": "HA10",
+      "url": "https://hatelabo.jp/",
+      "title": "Hatelabo（はてラボ）・ご利用上の注意",
+      "publisher": "株式会社はてな",
+      "published_at": null,
+      "retrieved_at": "2026-11-29",
+      "type": "official_document",
+      "claim": "実験的サービス群の位置付け、突然の終了の可能性、保存保証の不在、独自の利用制限を説明。",
+      "limitations": [
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。"
+      ]
+    },
+    {
+      "id": "HA11",
+      "url": "https://hatena.co.jp/ir/message.html",
+      "title": "株主・投資家の皆様へ",
+      "publisher": "株式会社はてな",
+      "published_at": null,
+      "retrieved_at": "2026-11-29",
+      "type": "official_document",
+      "claim": "2026年4月の不正な送金指示に起因する資金流出と、再発防止策・資金管理体制の再構築を説明。匿名ダイアリーの予算削減・終了は記載されていない。",
+      "limitations": [
+        "取得日は日本時間の日付で記録。個別の取得時刻を残していないため、同日内の前後関係はこの欄だけでは確定できない。"
+      ]
+    },
+    {
+      "id": "HA12",
+      "url": "https://anond.hatelabo.jp/20261129222526",
+      "title": "公開記事1件の読み取り観測",
+      "publisher": "株式会社はてなの公開サービスに対するWSPM観測",
+      "published_at": null,
+      "retrieved_at": "2026-11-29T22:25:54+09:00",
+      "type": "direct_observation",
+      "claim": "HTTP 200と本文領域の存在を確認。本文や見出しは成果物に保存していない。",
+      "limitations": [
+        "一記事のみ",
+        "内容の正確性・匿名性を検証する試験ではない",
+        "投稿機能を実行していない"
+      ]
+    }
+  ],
+  "observations": [
+    {
+      "id": "HA-O1",
+      "observed_at": "2026-11-29T22:25:40+09:00",
+      "method": "認証なしの公開HTTP GETとHTML構造の確認",
+      "scope": "ログアウト状態相当の公開トップページをHTTP取得",
+      "result": "pass",
+      "source_ids": [
+        "HA01"
+      ],
+      "details": "HTTP 200、当日の日付と公開記事リンクを確認 URL: https://anond.hatelabo.jp/",
+      "limitations": [
+        "実行環境のネットワークからの一時点の観測",
+        "日本国内回線からの検証ではない",
+        "ブラウザ描画・JavaScript・検索・ログイン・投稿は未検証"
+      ]
+    },
+    {
+      "id": "HA-O2",
+      "observed_at": "2026-11-29T22:25:54+09:00",
+      "method": "認証なしの公開HTTP GETとHTML構造の確認",
+      "scope": "トップページから辿れる一つの公開記事のHTTP取得",
+      "result": "pass",
+      "source_ids": [
+        "HA12"
+      ],
+      "details": "HTTP 200と本文領域の存在を確認。本文や見出しは成果物に保存していない。 URL: https://anond.hatelabo.jp/20261129222526",
+      "limitations": [
+        "一記事のみ",
+        "内容の正確性・匿名性を検証する試験ではない",
+        "投稿機能を実行していない"
+      ]
+    },
+    {
+      "id": "HA-O3",
+      "observed_at": "2026-11-29T22:25:54+09:00",
+      "method": "認証なしの公開HTTP GETとHTML構造の確認",
+      "scope": "公式ヘルプのHTTP取得",
+      "result": "pass",
+      "source_ids": [
+        "HA02"
+      ],
+      "details": "HTTP 200、ヘルプページを確認 URL: https://anond.hatelabo.jp/help",
+      "limitations": [
+        "文書の確認であり、説明された投稿・編集・削除の実行試験ではない"
+      ]
+    }
+  ],
+  "ratings": [
+    {
+      "axis": "A",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "HA11"
+      ],
+      "reason": "公式IRは資金流出事案と再発防止策を説明するが、匿名ダイアリー専用の資金・費用・予算は分からない。 会社の資金流出から製品の終了や予算削減を推測しない。",
+      "unknowns": [
+        "製品別の予算と費用",
+        "継続財源",
+        "負荷増加時の資金余力"
+      ]
+    },
+    {
+      "axis": "B",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "HA04",
+        "HA06"
+      ],
+      "reason": "2026年のログイン方式変更と不具合修正は公式報告で確認できる。ただし、必須作業全体と担当可能時間の充足は未確認。",
+      "unknowns": [
+        "担当人数",
+        "必須作業量",
+        "将来の保守余力"
+      ]
+    },
+    {
+      "axis": "C",
+      "value": 0,
+      "status": "assessed",
+      "evidence_basis": "reported",
+      "source_ids": [
+        "HA05",
+        "HA07"
+      ],
+      "reason": "公式の20周年告知で場の維持と改善継続を表明し、その後も連携を追加している。現在公表されている継続判断を0の根拠とし、3年間の資源配分までは確認済みにしない。",
+      "unknowns": [
+        "3年間の資源配分",
+        "廃止判断の条件",
+        "事業再編時の扱い"
+      ]
+    },
+    {
+      "axis": "D",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "HA10"
+      ],
+      "reason": "運営法人は確認できるが、製品の管理権限・代替担当者・引継ぎ試験の公開情報を確認できない。",
+      "unknowns": [
+        "担当者不在時の権限",
+        "独立した復旧認証",
+        "引継ぎ試験"
+      ]
+    },
+    {
+      "axis": "E",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "HA06"
+      ],
+      "reason": "現環境の表示・投稿性能の修正は公式報告で確認できる。再構築に必要な環境・材料・担当の確保は未確認。",
+      "unknowns": [
+        "別環境のビルド再現",
+        "依存物の保全",
+        "第三者による再運用"
+      ]
+    },
+    {
+      "axis": "F",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "HA08",
+        "HA09"
+      ],
+      "reason": "2026-07-16の当日復旧は公式報告で確認できる。上流の復旧と自らの回復能力を切り分けられず、軸全体は未採点。 クラウド側の復旧に伴う回復を、他クラウドへの移行成功とは数えない。",
+      "unknowns": [
+        "別種の事故の復旧時間",
+        "クラウドが長期停止した場合",
+        "独立した切替試験"
+      ]
+    },
+    {
+      "axis": "G",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "HA04",
+        "HA08"
+      ],
+      "reason": "クラウドと認証基盤への依存は確認できるが、依存先の構成や代替能力は公開資料から確定できない。",
+      "unknowns": [
+        "重要な上流依存の一覧",
+        "長期障害時の代替構成",
+        "独立した切替経路"
+      ]
+    },
+    {
+      "axis": "H",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "HA10"
+      ],
+      "reason": "はてラボはデータ保存を保証しないと明記する。そこからバックアップの不存在や復元不能までは推測できない。",
+      "unknowns": [
+        "バックアップの範囲",
+        "独立保管",
+        "復元試験",
+        "許容されるデータ損失"
+      ]
+    },
+    {
+      "axis": "I",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "HA03",
+        "HA10"
+      ],
+      "reason": "投稿者の著作権は明記されるが、サービス全体の権利・データ・ソース・担当を含む移管条件は確認できない。",
+      "unknowns": [
+        "公式一括エクスポート",
+        "運営終了時の移管",
+        "後継の受け手",
+        "全文と返信構造を含む再運用材料"
+      ]
+    },
+    {
+      "axis": "J",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "HA01"
+      ],
+      "reason": "現URLから公開ページと一記事の本文領域へ到達できた。更新権限・ドメイン管理・代替経路の維持能力は未確認。",
+      "unknowns": [
+        "ドメインやDNSを失った場合",
+        "別URLの案内",
+        "地域別のアクセス検証"
+      ]
+    },
+    {
+      "axis": "K",
+      "value": null,
+      "status": "unknown",
+      "evidence_basis": "unknown",
+      "source_ids": [
+        "HA02",
+        "HA05"
+      ],
+      "reason": "投稿制限、削除手順、窓口、スパム対策の実施方針は確認できる。必要対応全体と対応資源の充足は未確認。 全法令への適合を監査したという意味ではない。",
+      "unknowns": [
+        "対応人員",
+        "処理量の余力",
+        "未知の規制・契約変更への対応能力"
+      ]
+    },
+    {
+      "axis": "L",
+      "value": 0,
+      "status": "assessed",
+      "evidence_basis": "verified",
+      "source_ids": [
+        "HA01",
+        "HA12"
+      ],
+      "reason": "当日付の記事と閲覧可能な本文領域を確認でき、現在の供給はある。",
+      "unknowns": [
+        "独立した利用者数",
+        "投稿の品質",
+        "将来の参加維持",
+        "特定利用者が望む反応の得やすさ"
+      ]
+    }
+  ],
+  "forecast": {
+    "metric": "functional_survival",
+    "kind": "unavailable",
+    "validation_status": "none",
+    "reason": "同じ機能継続定義で追跡した比較集団・終了データがなく、重要な内部運営情報も不足。主観的な割合は設定しない。",
+    "conditioning": "評価時点で定義した全主要機能を利用できることを条件とする。ただし今回の実測は部分確認で、数値予測は作成しない。",
+    "horizons": [
+      {
+        "years": 1,
+        "probability": null
+      },
+      {
+        "years": 3,
+        "probability": null
+      },
+      {
+        "years": 5,
+        "probability": null
+      },
+      {
+        "years": 10,
+        "probability": null
+      }
+    ],
+    "assumptions": [],
+    "model_artifact": null
+  },
+  "decision": {
+    "usage": "use_with_conditions",
+    "usage_reason": "公開閲覧と継続方針・保守実績には根拠がある。文章保全と全機能の確認を条件に利用する。長期保存の唯一の場所としての適合は未確認。",
+    "conditions": [
+      "自分の原稿・投稿日時・公開URLをサービス外へ保管する",
+      "投稿・管理機能は本人の実利用で確認する"
+    ],
+    "investment": "requires_separate_analysis",
+    "investment_reason": "運営会社の財務状況と個別製品の継続を区別する。銘柄の売買、株価予測、DCFは行わない。 投資対象の権利・価格・条件は未指定。",
+    "critical_risks": [
+      "実験サービスとして終了・保存保証の不在が案内される。終了予定が確定したという意味ではない。",
+      "製品別資金、管理権限の継承、復元・移管能力は不明。"
+    ],
+    "next_checks": [
+      "自分の原稿・投稿日時・公開URLをサービス外で保管する",
+      "公式の一括回収と終了時の移管条件を確認する",
+      "ログイン条件・長期障害・製品縮小の公式告知が出たら再評価する"
+    ]
+  },
+  "review": {
+    "recommended_date": null,
+    "triggers": [
+      "正式な終了・機能縮小・料金または利用条件の変更",
+      "主要機能の長期障害、依存先の廃止、管理権限やデータの喪失",
+      "運営・保管・復元・移転に関する新しい一次資料や実測結果"
+    ],
+    "scheduled": false
+  },
+  "report_path": "reports/hatena-anonymous-diary-2026-11-29.md"
+}
