@@ -1,0 +1,8 @@
+dist/
+node_modules/
+.openai/
+__pycache__/
+*.log
+.DS_Store
+.tonegawa-dist-*/
+.tonegawa-previous-*/

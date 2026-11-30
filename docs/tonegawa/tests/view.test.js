@@ -1,0 +1,113 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { FeedView } from '../js/feed/view.js';
+import { EventPager } from '../js/feed/pagination.js';
+import { AUTHOR } from '../js/core/config.js';
+import { matchesFilter, sortEvents } from '../js/core/utils.js';
+import { renderPostHTML, postPath } from '../js/ui/render.js';
+
+const event = (n, time) => ({id: n.toString(16).padStart(64, '0'), pubkey: AUTHOR, kind: 1, created_at: time, tags: [], content: `投稿 ${n}`});
+function setup(t, data, anchor, {query} = {}) {
+  const calls = [], positions = [], renders = [], scrolls = [];
+  const old = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  Object.defineProperty(globalThis, 'window', {configurable: true, value: {scrollY: 400, scrollTo: value => scrolls.push(value)}});
+  t.after(() => old ? Object.defineProperty(globalThis, 'window', old) : delete globalThis.window);
+  const feed = Object.create(FeedView.prototype);
+  Object.assign(feed, {dead: false, operation: null, readCursors: {}, buttons: {older: {}, newer: {}, latest: {}},
+    toolbar: {setAttribute() {}, removeAttribute() {}}, status: {textContent: ''},
+    start: {getBoundingClientRect: () => ({top: -400})}, screen: anchor,
+    position: anchor ? {id: anchor.id, top: 120} : null});
+  const result = filters => ({events: sortEvents(filters.flatMap(filter => sortEvents(data.filter(entry => matchesFilter(entry, filter))).slice(0, filter.limit))), complete: true, errors: []});
+  feed.pager = new EventPager(async filters => {calls.push(filters); return query ? query(filters, result) : result(filters);}, [{authors: [AUTHOR], kinds: [1]}]);
+  const load = feed.pager.load.bind(feed.pager);
+  feed.pager.load = (direction, at) => load(direction, at, 2000);
+  if (anchor) feed.pager.events.set(anchor.id, anchor);
+  feed.current = () => feed.screen;
+  feed.scrollAnchor = () => feed.position;
+  feed.restorePosition = position => positions.push(position);
+  feed.render = options => renders.push(options);
+  return {feed, calls, positions, renders, scrolls};
+}
+
+test('repeated 上 continues beyond the previous boundary while keeping the viewport fixed', async t => {
+  const anchor = event(1, 1000), data = [anchor, ...Array.from({length: 200}, (_, i) => event(i + 2, 1001 + i))];
+  const {feed, calls} = setup(t, data, anchor);
+  await feed.read('newer');
+  const boundary = feed.readCursors.newer.cursor, first = calls.length;
+  assert.deepEqual(Object.keys(boundary).sort(), ['created_at', 'id']);
+  await feed.read('newer');
+  assert.equal(calls[first][0].since, boundary.created_at);
+  assert.ok(feed.readCursors.newer.cursor.created_at > boundary.created_at);
+  assert.equal(feed.screen, anchor);
+});
+
+test('repeated 下 advances, and a moved viewport starts at its actual edge', async t => {
+  const anchor = event(1, 1000), data = [anchor, ...Array.from({length: 100}, (_, i) => event(i + 2, 999 - i))];
+  const {feed, calls} = setup(t, data, anchor);
+  await feed.read('older');
+  let first = calls.length;
+  assert.equal(feed.readCursors.older.cursor.created_at, 970);
+  await feed.read('older');
+  assert.equal(calls[first][0].until, 970);
+  assert.equal(feed.readCursors.older.cursor.created_at, 940);
+  first = calls.length;
+  feed.screen = data[10];
+  feed.position = {id: data[10].id, top: 120};
+  await feed.read('older');
+  assert.equal(calls[first][0].until, data[10].created_at);
+});
+
+test('scrolling while a request is pending restores commit-time position', async t => {
+  const anchor = event(1, 1000), data = [anchor, ...Array.from({length: 100}, (_, i) => event(i + 2, 999 - i))];
+  let release;
+  const {feed, positions} = setup(t, data, anchor, {query: (filters, result) => new Promise(resolve => {release = () => resolve(result(filters));})});
+  const operation = feed.read('older');
+  feed.screen = data[20];
+  feed.position = {id: data[20].id, top: 77};
+  release();
+  await operation;
+  assert.deepEqual(positions.at(-1), {id: data[20].id, top: 77});
+  assert.equal(feed.readCursors.older, undefined);
+});
+
+test('failed 最新 preserves rows, viewport and continuation; success resets', async t => {
+  const anchor = event(1, 1000);
+  const {feed, scrolls, renders} = setup(t, [anchor], anchor, {query: async () => ({events: [], complete: false, errors: [{reason: 'offline'}]})});
+  feed.readCursors.newer = {screen: anchor.id, cursor: {id: anchor.id, created_at: 1000}};
+  await feed.read('latest');
+  assert.deepEqual(scrolls, []);
+  assert.equal(feed.pager.events.get(anchor.id), anchor);
+  assert.ok(feed.readCursors.newer);
+  assert.equal(renders.at(-1).reset, false);
+  feed.pager.query = async () => ({events: [event(2, 1500)], complete: true});
+  await feed.read('latest');
+  assert.deepEqual(feed.readCursors, {});
+  assert.equal(renders.at(-1).reset, true);
+  assert.equal(scrolls.length, 1);
+});
+
+test('rapid clicks share one read and errors do not leave controls disabled', async t => {
+  const anchor = event(1, 1000);
+  let release;
+  const {feed, calls} = setup(t, [anchor], anchor, {query: () => new Promise((resolve, reject) => {release = () => reject(new Error('接続失敗'));})});
+  const first = feed.read('latest');
+  assert.equal(feed.read('older'), first);
+  release();
+  await first;
+  assert.equal(calls.length, 1);
+  assert.ok(Object.values(feed.buttons).every(node => !node.disabled));
+  assert.equal(feed.pager.events.get(anchor.id), anchor);
+  assert.match(feed.status.textContent, /表示中の投稿と読み込み位置は保持/);
+});
+
+test('cards contain only dates, body and embeds, with escaped text and real permalinks', () => {
+  const sample = {...event(1, 1796018254), content: '<script>evil()</script> & "hello"'};
+  const html = renderPostHTML(sample, {basePath: '/tonegawa/'});
+  assert.match(html, /href="\/tonegawa\/posts\/[0-9a-f]{64}\//);
+  assert.match(html, /&lt;script&gt;evil\(\)&lt;\/script&gt;/);
+  assert.doesNotMatch(html, /<script|avatar|profile|data-pubkey|identity|post-actions|follow|like/i);
+  assert.match(html, /datetime="2026-11-30T/);
+  assert.equal(postPath(sample, '../../'), `../../posts/${sample.id}/`);
+  assert.throws(() => postPath('../../escape'));
+  assert.throws(() => renderPostHTML({...sample, created_at: Number.MAX_SAFE_INTEGER}), /timestamp/);
+});

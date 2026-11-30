@@ -1,0 +1,149 @@
+import { AUTHOR, PAGE_SIZE, POST_KINDS } from '../core/config.js';
+import { sortEvents } from '../core/utils.js';
+import { EventPager } from './pagination.js';
+import { renderPostHTML } from '../ui/render.js';
+import { mountEmbeds, disposeEmbeds } from '../ui/embeds.js';
+
+/** Only explicit button clicks read the relay. Scroll selects an anchor. */
+export class FeedView {
+  constructor({list, toolbar, status, start, reader, events = [], basePath = './'}) {
+    Object.assign(this, {list, toolbar, status, start, reader, basePath});
+    this.dead = false;
+    this.operation = null;
+    this.readCursors = {};
+    this.nodes = new Map();
+    this.buttons = Object.fromEntries([...toolbar.querySelectorAll('[data-direction]')].map(node => [node.dataset.direction, node]));
+    this.pager = new EventPager(filters => reader.query(filters), [{authors: [AUTHOR], kinds: [...POST_KINDS]}], PAGE_SIZE);
+    this.pager.events = new Map(events.map(event => [event.id, event]));
+    for (const node of list.querySelectorAll(':scope > .post')) this.nodes.set(node.dataset.eventId, node);
+    this.listeners = [];
+    for (const [direction, node] of Object.entries(this.buttons)) {
+      const callback = () => void this.read(direction);
+      node.addEventListener('click', callback);
+      this.listeners.push(() => node.removeEventListener('click', callback));
+    }
+    // Native anchoring handles late image/frame sizing; explicit read commits
+    // restore the current reader position synchronously before painting.
+    this.render();
+  }
+
+  viewport() {
+    const top = Math.max(0, this.toolbar.getBoundingClientRect().bottom);
+    return {top, bottom: window.innerHeight};
+  }
+
+  current(direction) {
+    const {top, bottom} = this.viewport();
+    const rows = [...this.list.querySelectorAll(':scope > .post')].map(node => ({node, rect: node.getBoundingClientRect()}));
+    const visible = rows.filter(({rect}) => rect.bottom > top + 1 && rect.top < bottom - 1);
+    const selected = direction === 'older' ? visible.at(-1) : visible[0];
+    if (selected) return this.pager.events.get(selected.node.dataset.eventId);
+    if (rows.length) {
+      const nearest = rows.reduce((a, b) => Math.abs(b.rect.top - top) < Math.abs(a.rect.top - top) ? b : a);
+      return this.pager.events.get(nearest.node.dataset.eventId);
+    }
+    const events = sortEvents([...this.pager.events.values()]);
+    return direction === 'older' ? events.at(-1) : events[0];
+  }
+
+  scrollAnchor() {
+    const {top} = this.viewport();
+    const node = [...this.list.querySelectorAll(':scope > .post')].find(row => row.getBoundingClientRect().bottom > top + 1);
+    return node ? {id: node.dataset.eventId, top: node.getBoundingClientRect().top} : null;
+  }
+
+  restorePosition(position) {
+    if (!position) return;
+    const node = this.nodes.get(position.id);
+    if (node) window.scrollBy({top: node.getBoundingClientRect().top - position.top, behavior: 'instant'});
+  }
+
+  read(direction) {
+    if (this.dead) return Promise.resolve();
+    if (this.operation) return this.operation;
+    const screen = direction === 'latest' ? null : this.current(direction);
+    let continuation = this.readCursors[direction];
+    if (continuation && continuation.screen !== screen?.id) {
+      delete this.readCursors[direction];
+      continuation = null;
+    }
+    const anchor = continuation ? continuation.cursor : screen;
+    this.operation = (async () => {
+      const loadingPosition = this.scrollAnchor();
+      Object.values(this.buttons).forEach(node => { node.disabled = true; });
+      this.toolbar.setAttribute('aria-busy', 'true');
+      this.status.textContent = '読み込み中…';
+      this.restorePosition(loadingPosition);
+      const checkpoint = this.pager.snapshot();
+      try {
+        const page = await this.pager.load(direction, anchor);
+        if (this.dead) return;
+        // A request may outlive a user scroll. Capture at commit, not at click.
+        const position = this.scrollAnchor();
+        const screenAtCommit = direction === 'latest' ? null : this.current(direction);
+        const reset = (direction === 'latest' || !anchor) && this.pager.complete;
+        this.render({reset});
+        this.status.textContent = this.pager.warning || (page.length ? `${page.length}件を読み込んだ` : 'この範囲に新しく読み込める投稿はない');
+        if (direction === 'latest' && this.pager.complete) {
+          window.scrollTo({top: Math.max(0, window.scrollY + this.start.getBoundingClientRect().top), behavior: 'instant'});
+        } else this.restorePosition(position);
+        if (reset) this.readCursors = {};
+        else if (page.length && screenAtCommit?.id === screen?.id) {
+          const boundary = direction === 'older' ? page.at(-1) : page[0];
+          this.readCursors[direction] = {screen: this.current(direction)?.id, cursor: {id: boundary.id, created_at: boundary.created_at}};
+        } else if (screenAtCommit?.id !== screen?.id) delete this.readCursors[direction];
+      } catch (error) {
+        this.pager.restore(checkpoint);
+        if (!this.dead) {
+          const position = this.scrollAnchor();
+          this.render();
+          this.status.textContent = `${error?.message || '投稿を取得できなかった'}。表示中の投稿と読み込み位置は保持した。`;
+          this.restorePosition(position);
+        }
+      } finally {
+        Object.values(this.buttons).forEach(node => { node.disabled = false; });
+        this.toolbar.removeAttribute('aria-busy');
+      }
+    })().finally(() => { this.operation = null; });
+    return this.operation;
+  }
+
+  render() {
+    const events = sortEvents([...this.pager.events.values()]);
+    const ids = new Set(events.map(event => event.id));
+    this.list.querySelector('.empty-state')?.remove();
+    for (const [id, node] of this.nodes) {
+      if (!ids.has(id)) {
+        disposeEmbeds(node);
+        node.remove();
+        this.nodes.delete(id);
+      }
+    }
+    let cursor = this.list.firstElementChild;
+    for (const event of events) {
+      let node = this.nodes.get(event.id);
+      if (!node) {
+        const template = document.createElement('template');
+        template.innerHTML = renderPostHTML(event, {basePath: this.basePath});
+        node = template.content.firstElementChild;
+        this.nodes.set(event.id, node);
+      }
+      if (node !== cursor) this.list.insertBefore(node, cursor);
+      else cursor = cursor.nextElementSibling;
+    }
+    if (!events.length) {
+      const message = document.createElement('p');
+      message.className = 'empty-state';
+      message.textContent = '「最新」で投稿を読み込む。';
+      this.list.append(message);
+    }
+    mountEmbeds(this.list);
+  }
+
+  dispose() {
+    this.dead = true;
+    this.listeners.splice(0).forEach(remove => remove());
+    disposeEmbeds(this.list);
+    this.reader.close();
+  }
+}

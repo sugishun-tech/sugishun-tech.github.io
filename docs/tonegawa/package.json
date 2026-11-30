@@ -1,0 +1,16 @@
+{
+  "name": "tonegawa",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A single-author, read-only Nostr publication for GitHub Pages",
+  "license": "MIT",
+  "engines": {"node": ">=24"},
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node scripts/check.mjs",
+    "build": "node scripts/build.mjs",
+    "build:offline": "node scripts/build.mjs --offline",
+    "serve": "python3 -m http.server 8080 --directory dist"
+  }
+}
