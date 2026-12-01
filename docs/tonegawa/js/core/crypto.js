@@ -7,7 +7,7 @@ const P = 0xfffffffffffffffffffffffffffffffffffffffffffffffffffffffefffffc2fn;
 const N = 0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141n;
 const G = [0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798n, 0x483ada7726a3c4655da4fbfc0e1108a8fd17b448a68554199c47d08ffb10d4b8n, 1n];
 const INF = [0n, 1n, 0n];
-const mod = x => ((x % P) + P) % P;
+const mod = x => { const r = x % P; return r < 0n ? r + P : r; };
 function pow(x, n) { let r = 1n; x = mod(x); while (n) { if (n & 1n) r = r * x % P; x = x * x % P; n >>= 1n; } return r; }
 function double([x, y, z]) {
   if (!z || !y) return INF;
@@ -44,7 +44,8 @@ export function hexToBytes(hex) {
   if (typeof hex !== 'string' || hex.length % 2 || !/^[0-9a-f]*$/i.test(hex)) throw new Error('Invalid hexadecimal data');
   return Uint8Array.from(hex.match(/.{2}/g) ?? [], x => parseInt(x, 16));
 }
-const encode = text => new TextEncoder().encode(text);
+const encoder = new TextEncoder();
+const encode = text => encoder.encode(text);
 const sha256 = async data => new Uint8Array(await crypto.subtle.digest('SHA-256', data));
 let challengeTag;
 export async function verifySchnorr(message, pubkeyHex, signatureHex) {

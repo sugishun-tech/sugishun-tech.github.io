@@ -2,7 +2,11 @@ export const HEX = /^[0-9a-f]{64}$/;
 export const isHex = value => typeof value === 'string' && HEX.test(value);
 export const nowSeconds = () => Math.floor(Date.now() / 1000);
 export const compareEvents = (a, b) => b.created_at - a.created_at || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-export const sortEvents = events => [...new Map(events.filter(Boolean).map(event => [event.id, event])).values()].sort(compareEvents);
+export function sortEvents(events) {
+  const unique = new Map();
+  for (const event of events) if (event) unique.set(event.id, event);
+  return [...unique.values()].sort(compareEvents);
+}
 export const unique = values => [...new Set(values)];
 export function stableJSON(value) {
   if (Array.isArray(value)) return `[${value.map(stableJSON).join(',')}]`;

@@ -28,7 +28,7 @@ export async function validateSnapshot(value, {verify = verifyEvent, maxPosts = 
  * No timestamp is skipped merely because a response is shorter than requested.
  */
 export async function fetchSnapshot(reader, {
-  now = Math.floor(Date.now() / 1000), pageSize = 30, maxPosts = 20000,
+  now = Math.floor(Date.now() / 1000), pageSize = LIMITS.relayMaxLimit, maxPosts = 20000,
   maxQueries = 2400, maxLimit = LIMITS.maxPageLimit,
   relayMaxLimit = LIMITS.relayMaxLimit ?? 100, onProgress = () => {},
 } = {}) {
@@ -64,7 +64,10 @@ export async function fetchSnapshot(reader, {
     onProgress({posts: seen.size, queries});
     const tail = batch.at(-1), tailTime = tail.created_at;
     let hasOlder = false;
-    if (batch.length < limit) {
+    if (batch.length < limit && (cap === null || batch.length < cap)) {
+      // A response at the known cap cannot establish exhaustion, regardless
+      // of whether an older-second probe is empty. Continue at the inclusive
+      // tail directly and save a relay round trip in that saturated case.
       const older = tailTime > 0 ? await request({until: tailTime - 1, limit: 1}) : [];
       hasOlder = older.length > 0;
       if (hasOlder) cap = cap === null ? batch.length : Math.min(cap, batch.length);

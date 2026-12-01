@@ -8,6 +8,27 @@ const IMAGES = /\.(?:jpe?g|png|webp|gif|avif|apng|bmp)$/i;
 const IMAGE_MIMES = new Set(['image/jpeg','image/jpg','image/png','image/webp','image/gif','image/avif','image/apng','image/bmp']);
 const VIDEO_ID = /^[a-zA-Z0-9_-]{11}$/;
 
+function trimURLPunctuation(raw) {
+  if (!'.,!;:)]}'.includes(raw.at(-1))) return raw;
+  // Count once: repeatedly splitting the whole URL for every trailing ')'
+  // makes a single long post block rendering for seconds.
+  const excess = {')':0, ']':0, '}':0};
+  for (const character of raw) {
+    if (character === '(') excess[')']--;
+    else if (character === '[') excess[']']--;
+    else if (character === '{') excess['}']--;
+    else if (character in excess) excess[character]++;
+  }
+  let end = raw.length;
+  while (end) {
+    const character = raw[end - 1];
+    if (/[.,!;:]/.test(character)) end--;
+    else if (excess[character] > 0) { excess[character]--; end--; }
+    else break;
+  }
+  return raw.slice(0, end);
+}
+
 /** URLs retain their original spelling. Sentence punctuation is not part of a URL. */
 export function* contentLinks(value) {
   const text = String(value ?? '');
@@ -15,12 +36,7 @@ export function* contentLinks(value) {
   for (const match of text.matchAll(regex)) {
     if (match.index && /[\w]/.test(text[match.index-1])) continue;
     let raw = match[0];
-    if (/^https?:/i.test(raw)) {
-      raw = raw.replace(/[.,!;:]+$/, '');
-      for (const [open, close] of [['(',')'],['[',']'],['{','}']]) {
-        while (raw.endsWith(close) && raw.split(close).length > raw.split(open).length) raw = raw.slice(0,-1);
-      }
-    }
+    if (/^https?:/i.test(raw)) raw = trimURLPunctuation(raw);
     if (raw) yield {raw, index:match.index, end:match.index+raw.length};
   }
 }

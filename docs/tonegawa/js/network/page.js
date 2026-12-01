@@ -21,12 +21,12 @@ export async function readPage(connection, filter) {
     while (events.length && events.length < target && repairs < LIMITS.pageRepairs) {
       const tail = events.at(-1), low = filter.since ?? 0;
       if (tail.created_at <= low) {
-        // A short exact-lower-second response can be a silent server cap.
-        // There is no older second inside the filter to probe. In particular,
-        // it cannot certify the nearest upward page unless it reaches that
-        // page's known (time,id) anchor. Keep this uncertainty on the source.
-        if (filter.since !== undefined) { exhausted = false; boundaryUncertain = true; }
-        else exhausted = !capped;
+        // We reached the exact lower second. A response below the known relay
+        // cap ends this interval; probing an older second would escape it.
+        // At the cap, an unseen same-second tail is still possible.
+        exhausted = !capped;
+        blocked = capped;
+        boundaryUncertain = capped;
         break;
       }
       // Only one older event is needed to disprove exhaustion, regardless of the
@@ -38,13 +38,13 @@ export async function readPage(connection, filter) {
       if (repairs >= LIMITS.pageRepairs) break;
       const prefix = events.filter(e => e.created_at === tail.created_at).length;
       const limit = Math.min(LIMITS.maxPageLimit, Math.max(target, prefix + target));
-      const next = await connection.queryRaw([{...filter, until: tail.created_at, limit}]);
+      const next = sortEvents(await connection.queryRaw([{...filter, until: tail.created_at, limit}]));
       repairs++;
       const combined = sortEvents([...events, ...next]);
       // Do not add the probe: it might lie BELOW a same-second hole.
       if (combined.length === events.length) { blocked = true; break; }
       events = combined;
-      if (sortEvents(next).at(-1)?.created_at < tail.created_at) capped = false;
+      if (next.at(-1)?.created_at < tail.created_at) capped = false;
     }
     events = events.slice(0, target);
     if (events.length >= target) exhausted = false;

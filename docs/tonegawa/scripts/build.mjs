@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { AUTHOR, RELAY } from '../js/core/config.js';
+import { AUTHOR, RELAY, LIMITS } from '../js/core/config.js';
 import { RelayReader } from '../js/network/relay.js';
 import { sortEvents } from '../js/core/utils.js';
 import { fetchSnapshot, validateSnapshot } from './lib/snapshot.mjs';
@@ -93,7 +93,7 @@ export async function main(argv = process.argv.slice(2)) {
   } else if (!options.offline) {
     const reader = new RelayReader({connectionTimeout: 15000, timeout: 20000});
     try {
-      const snapshot = await fetchSnapshot(reader, {pageSize: config.snapshotPageSize ?? 30, maxPosts});
+      const snapshot = await fetchSnapshot(reader, {pageSize: config.snapshotPageSize ?? LIMITS.relayMaxLimit, maxPosts});
       ({events, fetchedAt, queries} = snapshot); mode = 'live';
       if (!events.length) throw new Error('投稿が0件だったため自動公開を中止しました。リレーの状態を確認してください');
     } finally { reader.dispose(); }

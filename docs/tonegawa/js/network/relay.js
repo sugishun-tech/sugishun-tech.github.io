@@ -99,14 +99,26 @@ export class RelayReader {
   }
 
   async query(filters) {
+    const epoch = this.epoch;
+    const current = () => {
+      if (epoch !== this.epoch || this.disposed) throw new RelayError('接続を終了しました', [], { cancelled: true });
+    };
     try {
       const [filter] = fixedFilters(filters);
-      const { events, source } = await readPage(this, filter);
+      // Bind every repair/probe to the same read generation. A date change or
+      // pagehide may close the reader between two individually queued REQs.
+      // The abandoned read must never reconnect to finish its old interval.
+      const connection = {
+        resultLimit: this.resultLimit,
+        queryRaw: filters => { current(); return this.queryRaw(filters); },
+      };
+      const { events, source } = await readPage(connection, filter);
+      current();
       return { events, complete: true, errors: [], ignored: [], sources: [{ ...source, relay: RELAY }] };
     } catch (error) {
       const problem = { relay: RELAY, reason: error.message };
       return { events: error.partial ?? [], complete: false, errors: error.ignored ? [] : [problem],
-        ignored: error.ignored ? [problem] : [], sources: [] };
+        ignored: error.ignored ? [problem] : [], sources: [], cancelled: !!error.cancelled };
     }
   }
 
@@ -203,7 +215,11 @@ export class RelayReader {
     if (bytes > LIMITS.frameBytes) { this.stats.invalid++; if (this.pending?.receiving) this.pending.fail('リレーの応答がサイズ上限を超えました'); return; }
     this.stats.receivedBytes += bytes;
     let message;
-    try { message = JSON.parse(raw); } catch { this.stats.invalid++; return; }
+    try { message = JSON.parse(raw); } catch {
+      this.stats.invalid++;
+      if (this.pending?.receiving) this.pending.fail('リレーから不正なJSON応答が届きました');
+      return;
+    }
     if (!Array.isArray(message)) return;
     if (message[0] === 'NOTICE') {
       if (isRelayRefusal(message[1]) && this.pending?.receiving) this.pending.fail(message[1], { remote: true });
@@ -244,7 +260,7 @@ export class RelayReader {
         closeSubscription(serverClosed);
         if (reason) {
           const ignored = remote && isRelayRefusal(reason);
-          if (ignored && /^rate-limited:/i.test(reason)) this.cooldownUntil = Date.now() + 60000;
+          if (ignored && /^rate-limited:/i.test(reason.trim())) this.cooldownUntil = Date.now() + 60000;
           reject(new RelayError(reason, sortEvents([...found.values()]), { ignored, cancelled }));
         } else resolve(sortEvents([...found.values()]));
       };

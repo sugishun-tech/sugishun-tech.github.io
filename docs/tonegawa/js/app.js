@@ -3,6 +3,7 @@ import { isHex } from './core/utils.js';
 import { verifyEvent, validEventShape } from './core/crypto.js';
 import { RelayReader } from './network/relay.js';
 import { FeedView } from './feed/view.js';
+import { DATE_QUERY, dateFromSearch, parseDate } from './feed/date.js';
 import { renderPostHTML } from './ui/render.js';
 import { mountEmbeds, disposeEmbeds } from './ui/embeds.js';
 
@@ -11,7 +12,50 @@ const timeline = document.getElementById('timeline');
 const status = document.getElementById('feed-status');
 const toolbar = document.querySelector('.feed-toolbar');
 const basePath = document.body.dataset.base || new URL('../', import.meta.url).pathname;
-let reader, feed;
+let reader, feed, dead = false;
+
+function syncDateInput() {
+  const input = document.getElementById('feed-date');
+  if (!input) return;
+  input.value = new URLSearchParams(location.search).get(DATE_QUERY) ?? '';
+  input.setCustomValidity('');
+  try {
+    dateFromSearch(location.search);
+    input.removeAttribute('aria-invalid');
+  } catch { input.setAttribute('aria-invalid', 'true'); }
+}
+
+function prepareDateForm() {
+  const form = document.getElementById('date-form');
+  const input = document.getElementById('feed-date');
+  if (form && input) {
+    syncDateInput();
+    input.addEventListener('input', () => {
+      input.setCustomValidity('');
+      input.removeAttribute('aria-invalid');
+    });
+    form.addEventListener('submit', event => {
+      try {
+        const day = parseDate(input.value);
+        input.value = day?.value ?? '';
+        input.setCustomValidity('');
+      } catch (error) {
+        event.preventDefault();
+        input.setAttribute('aria-invalid', 'true');
+        input.setCustomValidity(error.message);
+        input.reportValidity();
+      }
+    });
+  }
+  return dateFromSearch(location.search);
+}
+
+function markDateView(day) {
+  // Static archive links refer to the unrestricted feed, not this day's data.
+  for (const nav of document.querySelectorAll('.archive-navigation')) nav.hidden = true;
+  document.querySelector('meta[name="robots"]')?.setAttribute('content', 'noindex,follow');
+  document.title = day ? `${day.label}の投稿 | tonegawa` : '日付の指定を確認 | tonegawa';
+}
 
 async function initialEvents() {
   if (!script) return [];
@@ -42,6 +86,7 @@ async function openUnbuiltPost() {
     status.textContent = '投稿を読み込み中…';
     try {
       const events = await reader.queryRaw([{authors: [AUTHOR], kinds: [...POST_KINDS], ids: [match[1]], until: Math.floor(Date.now() / 1000), limit: 1}]);
+      if (dead) return;
       if (!events.length) {
         status.textContent = 'この投稿は見つからない。削除されたか、まだリレーに保存されていない可能性がある。';
         return;
@@ -52,7 +97,7 @@ async function openUnbuiltPost() {
       status.textContent = '';
       retry.remove();
     } catch {
-      status.textContent = '投稿を取得できなかった。時間をおいて再読み込みできる。';
+      if (!dead) status.textContent = '投稿を取得できなかった。時間をおいて再読み込みできる。';
     } finally { retry.disabled = false; }
   };
   retry.addEventListener('click', () => void load());
@@ -67,14 +112,40 @@ async function init() {
     await openUnbuiltPost();
     return;
   }
-  const events = await initialEvents();
   if (document.body.dataset.page === 'feed' && toolbar) {
+    let day;
+    try { day = prepareDateForm(); }
+    catch (error) {
+      // An invalid URL must not silently fall back to an unrestricted feed.
+      markDateView(null);
+      timeline.replaceChildren();
+      for (const button of toolbar.querySelectorAll('[data-direction]')) {
+        button.hidden = button.dataset.direction !== 'older';
+        button.disabled = true;
+      }
+      document.getElementById('feed-date')?.setAttribute('aria-invalid', 'true');
+      status.textContent = error.message;
+      document.documentElement.removeAttribute('data-date-pending');
+      return;
+    }
+    // A dated view always starts at that day's newest post. Do not verify or
+    // hydrate the unrelated static page before discarding it.
+    const events = day ? [] : await initialEvents();
+    if (dead) return;
+    if (day) markDateView(day);
     reader = new RelayReader();
-    feed = new FeedView({list: timeline, toolbar, status, start: document.getElementById('feed-start') || toolbar, reader, events, basePath});
-  } else mountEmbeds(timeline);
+    feed = new FeedView({list: timeline, toolbar, status, start: document.getElementById('feed-start') || toolbar, reader, events, basePath, day});
+    document.documentElement.removeAttribute('data-date-pending');
+    if (day) await feed.read('older');
+  } else {
+    await initialEvents();
+    if (dead) return;
+    mountEmbeds(timeline);
+  }
 }
 
 void init().catch(error => {
+  if (dead) return;
   // Keep readable static HTML when an enhancement is unavailable.
   if (status) status.textContent = `${error.message}。ページを再読み込みして確認できる。`;
 });
@@ -82,7 +153,12 @@ void init().catch(error => {
 window.addEventListener('pagehide', event => {
   reader?.close();
   if (!event.persisted) {
+    dead = true;
     feed?.dispose();
     disposeEmbeds(document);
   }
 });
+
+// A form's edited value is part of a BFCache snapshot. Restore the date from
+// the URL so Back/Forward cannot show day A beside day B's submitted input.
+window.addEventListener('pageshow', syncDateInput);

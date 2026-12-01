@@ -33,6 +33,15 @@ test('snapshot follows a silent cap with older posts instead of trusting a short
   assert.deepEqual(result.events, sortEvents(expected));
 });
 
+test('snapshot uses known relay capacity without redundant saturated-tail probes', async () => {
+  const expected = Array.from({length: 2000}, (_, index) => event(index + 1));
+  const relay = reader(expected, 100);
+  const result = await fetchSnapshot(relay, {now: 1700000000});
+  assert.deepEqual(result.events, sortEvents(expected));
+  assert.ok(result.queries <= 22, `unexpected redundant requests: ${result.queries}`);
+  assert.equal(relay.calls.filter(filter => filter.limit === 1).length, 1, 'only final exhaustion needs an older-second probe');
+});
+
 test('snapshot refuses a saturated same-second prefix with unseen events', async () => {
   const relay = reader(Array.from({length: 101}, (_, index) => event(index + 1, 1700000000)), 100);
   await assert.rejects(fetchSnapshot(relay, {now: 1700000000}), /同じ秒/);
@@ -108,6 +117,12 @@ test('unset deployment URL and offline preview never emit fake canonical/indexin
   assert.match(files.get('index.html'), /noindex,follow/);
   assert.match(files.get('robots.txt'), /Disallow: \//);
   assert.ok(!files.get('sitemap.xml').includes('<loc>'));
+});
+
+test('single sitemap rejects more than 50000 actual URLs, including archive pages', () => {
+  const items = Array(50000).fill(event(1));
+  assert.throws(() => renderSitemap('https://example.org/', items, [[]]), /50,?000/);
+  assert.doesNotThrow(() => renderSitemap('', items, [[]]), 'noindex preview does not list URLs');
 });
 
 test('RSS/XML text remains XML-safe without invalid control or lone surrogate characters', () => {

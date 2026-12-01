@@ -152,3 +152,22 @@ test('secret Nostr keys and URL credentials never become href targets', () => {
   }
   assert.equal(imageMetadata(make('',[['imeta','url javascript:alert(1)','m image/png']])).size,0);
 });
+
+test('mixed sentence punctuation never becomes part of an image URL', () => {
+  for (const suffix of [').', '.)', ')]}', '.,!;:))]]}}']) {
+    const text = image + suffix;
+    const [token] = contentLinks(text);
+    assert.equal(token.raw, image);
+    assert.equal(token.end, image.length);
+    assert.equal(contentPlan(make(text)).embed?.type, 'image');
+    assert.equal(renderTextHTML(text).endsWith('</a>' + suffix), true);
+  }
+  assert.equal([...contentLinks('https://example.com/a_(b)[c]{d}')][0].raw, 'https://example.com/a_(b)[c]{d}');
+});
+
+test('very long closing punctuation keeps the URL and all original text', () => {
+  const suffix = ')'.repeat(100000), text = image + suffix;
+  const [token] = contentLinks(text);
+  assert.deepEqual(token, {raw:image, index:0, end:image.length});
+  assert.ok(renderTextHTML(text).endsWith('</a>' + suffix));
+});

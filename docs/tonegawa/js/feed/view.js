@@ -6,18 +6,21 @@ import { mountEmbeds, disposeEmbeds } from '../ui/embeds.js';
 
 /** Only explicit button clicks read the relay. Scroll selects an anchor. */
 export class FeedView {
-  constructor({list, toolbar, status, start, reader, events = [], basePath = './'}) {
-    Object.assign(this, {list, toolbar, status, start, reader, basePath});
+  constructor({list, toolbar, status, start, reader, events = [], basePath = './', day = null}) {
+    Object.assign(this, {list, toolbar, status, start, reader, basePath, day});
     this.dead = false;
     this.operation = null;
     this.readCursors = {};
     this.nodes = new Map();
     this.buttons = Object.fromEntries([...toolbar.querySelectorAll('[data-direction]')].map(node => [node.dataset.direction, node]));
-    this.pager = new EventPager(filters => reader.query(filters), [{authors: [AUTHOR], kinds: [...POST_KINDS]}], PAGE_SIZE);
-    this.pager.events = new Map(events.map(event => [event.id, event]));
+    this.pager = new EventPager(filters => reader.query(filters), [{authors: [AUTHOR], kinds: [...POST_KINDS],
+      ...(day ? {since: day.since, until: day.until} : {})}], PAGE_SIZE);
+    this.pager.events = new Map(events.filter(event => !day || (event.created_at >= day.since && event.created_at <= day.until))
+      .map(event => [event.id, event]));
     for (const node of list.querySelectorAll(':scope > .post')) this.nodes.set(node.dataset.eventId, node);
     this.listeners = [];
     for (const [direction, node] of Object.entries(this.buttons)) {
+      node.hidden = !!day && direction !== 'older';
       const callback = () => void this.read(direction);
       node.addEventListener('click', callback);
       this.listeners.push(() => node.removeEventListener('click', callback));
@@ -61,13 +64,17 @@ export class FeedView {
   read(direction) {
     if (this.dead) return Promise.resolve();
     if (this.operation) return this.operation;
-    const screen = direction === 'latest' ? null : this.current(direction);
+    if (this.day && (direction !== 'older' || this.pager.exhausted)) return Promise.resolve();
+    // A date archive is traversed once from newest to oldest, irrespective of
+    // the viewport. The unfiltered feed keeps its existing viewport controls.
+    const screen = this.day ? sortEvents([...this.pager.events.values()]).at(-1)
+      : direction === 'latest' ? null : this.current(direction);
     let continuation = this.readCursors[direction];
     if (continuation && continuation.screen !== screen?.id) {
       delete this.readCursors[direction];
       continuation = null;
     }
-    const anchor = continuation ? continuation.cursor : screen;
+    const anchor = this.day ? screen : continuation ? continuation.cursor : screen;
     this.operation = (async () => {
       const loadingPosition = this.scrollAnchor();
       Object.values(this.buttons).forEach(node => { node.disabled = true; });
@@ -80,15 +87,18 @@ export class FeedView {
         if (this.dead) return;
         // A request may outlive a user scroll. Capture at commit, not at click.
         const position = this.scrollAnchor();
-        const screenAtCommit = direction === 'latest' ? null : this.current(direction);
+        const screenAtCommit = this.day ? screen : direction === 'latest' ? null : this.current(direction);
         const reset = (direction === 'latest' || !anchor) && this.pager.complete;
         this.render({reset});
-        this.status.textContent = this.pager.warning || (page.length ? `${page.length}件を読み込んだ` : 'この範囲に新しく読み込める投稿はない');
+        const finished = this.day && this.pager.exhausted;
+        this.status.textContent = this.pager.warning || (finished
+          ? (this.pager.events.size ? `${this.day.label}の投稿はここまで（${this.pager.events.size}件）` : `${this.day.label}の投稿はない`)
+          : page.length ? `${page.length}件を読み込んだ` : 'この範囲に新しく読み込める投稿はない');
         if (direction === 'latest' && this.pager.complete) {
           window.scrollTo({top: Math.max(0, window.scrollY + this.start.getBoundingClientRect().top), behavior: 'instant'});
         } else this.restorePosition(position);
         if (reset) this.readCursors = {};
-        else if (page.length && screenAtCommit?.id === screen?.id) {
+        else if (!this.day && page.length && screenAtCommit?.id === screen?.id) {
           const boundary = direction === 'older' ? page.at(-1) : page[0];
           this.readCursors[direction] = {screen: this.current(direction)?.id, cursor: {id: boundary.id, created_at: boundary.created_at}};
         } else if (screenAtCommit?.id !== screen?.id) delete this.readCursors[direction];
@@ -101,7 +111,9 @@ export class FeedView {
           this.restorePosition(position);
         }
       } finally {
-        Object.values(this.buttons).forEach(node => { node.disabled = false; });
+        Object.entries(this.buttons).forEach(([direction, node]) => {
+          node.disabled = !!this.day && (direction !== 'older' || this.pager.exhausted);
+        });
         this.toolbar.removeAttribute('aria-busy');
       }
     })().finally(() => { this.operation = null; });
@@ -119,6 +131,7 @@ export class FeedView {
         this.nodes.delete(id);
       }
     }
+    const additions = [];
     let cursor = this.list.firstElementChild;
     for (const event of events) {
       let node = this.nodes.get(event.id);
@@ -127,6 +140,7 @@ export class FeedView {
         template.innerHTML = renderPostHTML(event, {basePath: this.basePath});
         node = template.content.firstElementChild;
         this.nodes.set(event.id, node);
+        additions.push(node);
       }
       if (node !== cursor) this.list.insertBefore(node, cursor);
       else cursor = cursor.nextElementSibling;
@@ -134,10 +148,15 @@ export class FeedView {
     if (!events.length) {
       const message = document.createElement('p');
       message.className = 'empty-state';
-      message.textContent = '「最新」で投稿を読み込む。';
+      message.textContent = this.day
+        ? (this.pager.exhausted ? '指定日の投稿はない。' : '指定日の投稿を「下」で読み込む。')
+        : '「最新」で投稿を読み込む。';
       this.list.append(message);
     }
-    mountEmbeds(this.list);
+    // Only new rows need media discovery after an append. On the initial
+    // render, mount existing server-rendered rows once as well.
+    if (!this.mounted) { mountEmbeds(this.list); this.mounted = true; }
+    else for (const node of additions) mountEmbeds(node);
   }
 
   dispose() {

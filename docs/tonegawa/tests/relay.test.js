@@ -228,6 +228,57 @@ test('Closing cancels both the active and queued request, and explicit reconnect
   } finally { h.reader.dispose(); }
 });
 
+test('Closing between a short page and its repair cannot restart the abandoned read', async () => {
+  const reader = new RelayReader();
+  let requests = 0;
+  reader.queryRaw = async () => {
+    requests++;
+    reader.close();
+    return [note(1, 100)];
+  };
+  try {
+    const result = await reader.query([{ until: 200, limit: 30 }]);
+    assert.equal(result.complete, false);
+    assert.equal(result.cancelled, true);
+    assert.equal(requests, 1, 'the cancelled query must not schedule its older-page probe');
+  } finally { reader.dispose(); }
+});
+
+test('Closing after the last REQ prevents an abandoned page from becoming complete', async () => {
+  const reader = new RelayReader();
+  reader.queryRaw = async () => { reader.close(); return [note(1)]; };
+  try {
+    const result = await reader.query([{ until: 200, limit: 1 }]);
+    assert.equal(result.complete, false);
+    assert.equal(result.cancelled, true);
+  } finally { reader.dispose(); }
+});
+
+test('Malformed JSON cannot turn a truncated response into a complete page at EOSE', async () => {
+  const h = harness((message, socket) => {
+    if (message[0] !== 'REQ') return;
+    socket.onmessage({ data: '["EVENT",' });
+    socket.receive(['EOSE', message[1]]);
+  });
+  try {
+    const result = await h.reader.query([{ limit: 1 }]);
+    assert.equal(result.complete, false);
+    assert.equal(h.reader.stats.invalid, 1);
+    assert.equal(h.sent.filter(message => message[0] === 'REQ').length, 1);
+  } finally { h.reader.dispose(); }
+});
+
+test('Leading whitespace in a rate-limit refusal still activates the cooldown', async () => {
+  const h = harness((message, socket) => {
+    if (message[0] === 'REQ') socket.receive(['CLOSED', message[1], '  rate-limited: slow down']);
+  });
+  try {
+    assert.equal((await h.reader.query([{ limit: 1 }])).ignored.length, 1);
+    assert.equal((await h.reader.query([{ limit: 1 }])).ignored.length, 1);
+    assert.equal(h.sent.filter(message => message[0] === 'REQ').length, 1);
+  } finally { h.reader.dispose(); }
+});
+
 test('No login/AUTH response is ever sent for a relay challenge', async () => {
   const h = harness((message, socket) => {
     if (message[0] !== 'REQ') return;

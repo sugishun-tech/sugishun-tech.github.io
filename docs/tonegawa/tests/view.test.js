@@ -111,3 +111,46 @@ test('cards contain only dates, body and embeds, with escaped text and real perm
   assert.throws(() => postPath('../../escape'));
   assert.throws(() => renderPostHTML({...sample, created_at: Number.MAX_SAFE_INTEGER}), /timestamp/);
 });
+
+test('dated Down always advances from the oldest loaded row, regardless of viewport', async t => {
+  const anchor = event(1, 1000), data = [anchor, ...Array.from({length: 80}, (_, i) => event(i + 2, 999 - i))];
+  const {feed, calls} = setup(t, data, anchor);
+  feed.day = {since: 900, until: 1000, label: '指定日'};
+  Object.assign(feed.pager.baseFilters[0], {since: 900, until: 1000});
+  for (const item of data.slice(0, 30)) feed.pager.events.set(item.id, item);
+  await feed.read('older');
+  assert.equal(calls[0][0].until, 971);
+  assert.equal(calls[0][0].since, 900);
+  assert.equal(feed.pager.events.size, 60);
+  feed.screen = data[5];
+  await feed.read('older');
+  assert.equal(calls[1][0].until, 941);
+  assert.equal(feed.pager.events.size, 81);
+  assert.equal(feed.pager.exhausted, true);
+  assert.equal(feed.buttons.older.disabled, true);
+  const count = calls.length;
+  await feed.read('older');
+  assert.equal(calls.length, count);
+});
+
+test('dated views reject hidden 上/最新 actions without a query', async t => {
+  const {feed, calls} = setup(t, [event(1, 1000)], null);
+  feed.day = {since: 900, until: 1000, label: '指定日'};
+  await feed.read('newer');
+  await feed.read('latest');
+  assert.equal(calls.length, 0);
+});
+
+test('an empty date stops Down, while a failed date remains retryable', async t => {
+  const {feed, calls} = setup(t, [], null, {query: async () => ({events: [], complete: false, errors: [{reason: 'offline'}]})});
+  feed.day = {since: 900, until: 1000, label: '指定日'};
+  Object.assign(feed.pager.baseFilters[0], {since: 900, until: 1000});
+  await feed.read('older');
+  assert.equal(feed.buttons.older.disabled, false);
+  assert.equal(feed.pager.exhausted, false);
+  feed.pager.query = async () => {calls.push([]); return {events: [], complete: true};};
+  await feed.read('older');
+  assert.equal(feed.buttons.older.disabled, true);
+  assert.match(feed.status.textContent, /指定日の投稿はない/);
+  assert.equal(calls.length, 2);
+});

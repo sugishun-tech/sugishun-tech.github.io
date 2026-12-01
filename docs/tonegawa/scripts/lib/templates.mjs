@@ -74,14 +74,20 @@ export function renderDocument({
   const indexable = !!siteUrl && !noindex && !error;
   const schema = safeJSON({'@context': 'https://schema.org', '@graph': graph({siteUrl, path, title, description, events, page})});
   const initial = safeJSON(events);
-  const csp = `default-src 'self'; script-src 'self' 'sha256-${hash(schema)}' 'sha256-${hash(initial)}'; style-src 'self'; img-src 'self' https: data:; connect-src 'self' ${RELAY}; frame-src https://www.youtube-nocookie.com https://platform.twitter.com; media-src https:; object-src 'none'; base-uri 'none'; form-action 'none'`;
-  const toolbar = page === 'feed' ? `<div id="feed-start" aria-hidden="true"></div>
+  const csp = `default-src 'self'; script-src 'self' 'sha256-${hash(schema)}' 'sha256-${hash(initial)}'; style-src 'self'; img-src 'self' https: data:; connect-src 'self' ${RELAY}; frame-src https://www.youtube-nocookie.com https://platform.twitter.com; media-src https:; object-src 'none'; base-uri 'none'; form-action 'self'`;
+  const toolbar = page === 'feed' && !error ? `<form id="date-form" class="date-form" method="get" action="${escapeHTML(basePath)}">
+      <label for="feed-date">日付（JST）</label>
+      <input id="feed-date" name="date" type="text" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" placeholder="20260102" autocomplete="off" spellcheck="false" aria-describedby="date-hint" title="YYYYMMDDの8桁。空欄で日付指定を解除">
+      <button type="submit" class="button">表示</button>
+      <span id="date-hint" class="date-hint">空欄で全期間</span>
+    </form>
+    <div id="feed-start" aria-hidden="true"></div>
     <nav class="feed-toolbar" aria-label="投稿の読み込み">
       <button type="button" data-direction="older" title="画面下端から古い投稿を読み込む">下</button>
       <button type="button" data-direction="newer" title="画面上端に近い新しい投稿を読み込む">上</button>
       <button type="button" data-direction="latest" title="最新の投稿を読み直す">最新</button>
     </nav>` : '';
-  const nav = page === 'feed' && pageCount > 1 ? `<nav class="archive-navigation" aria-label="過去の投稿のページ">
+  const nav = page === 'feed' && !error && pageCount > 1 ? `<nav class="archive-navigation" aria-label="過去の投稿のページ">
     ${pageNumber > 1 ? `<a rel="prev" href="${escapeHTML(basePath + archivePath(pageNumber - 1))}">前のページ</a>` : ''}
     <span>${pageNumber} / ${pageCount}</span>
     ${pageNumber < pageCount ? `<a rel="next" href="${escapeHTML(basePath + archivePath(pageNumber + 1))}">次のページ</a>` : ''}
@@ -117,6 +123,7 @@ export function renderDocument({
   ${post ? `<meta property="article:published_time" content="${dateISO(post)}">` : ''}
   <link rel="icon" type="image/svg+xml" href="${escapeHTML(basePath)}assets/logo.svg">
   <link rel="stylesheet" href="${escapeHTML(basePath)}assets/style.css">
+  ${page === 'feed' && !error ? `<script src="${escapeHTML(basePath)}js/feed/date-gate.js"></script>` : ''}
   <link rel="alternate" type="application/rss+xml" title="tonegawa" href="${escapeHTML(basePath)}feed.xml">
   <script type="application/ld+json">${schema}</script>
   <script type="module" src="${escapeHTML(basePath)}js/app.js"></script>
@@ -134,7 +141,7 @@ export function renderDocument({
       <div id="timeline" class="timeline">${events.map(event => renderPostHTML(event, {basePath, permalink: page !== 'post'})).join('\n')}${empty}</div>
       ${nav}
       ${page === 'post' || error ? `<p class="back-link"><a href="${escapeHTML(basePath)}">投稿一覧へ</a></p>` : ''}
-      <noscript><p class="noscript-note">表示済みの投稿とページ移動はそのまま利用できる。新しい投稿の読み込みと外部動画の埋め込みにはJavaScriptが必要。</p></noscript>
+      <noscript><p class="noscript-note">表示済みの投稿とページ移動はそのまま利用できる。日付の絞り込み、新しい投稿の読み込み、外部動画の埋め込みにはJavaScriptが必要。</p></noscript>
     </main>
     <footer class="site-footer"><a href="${escapeHTML(basePath)}feed.xml" aria-label="投稿のRSSフィード">RSS</a></footer>
   </div>
@@ -145,6 +152,9 @@ export function renderDocument({
 }
 
 export function renderSitemap(siteUrl, events, pages) {
+  if (siteUrl && events.length + pages.length > 50000) {
+    throw new RangeError('サイトマップのURL数が50000件を超える。maxPostsを下げるかサイトマップを分割する。');
+  }
   const entries = [];
   if (siteUrl) {
     for (let index = 0; index < pages.length; index++) entries.push({path: archivePath(index + 1), event: pages[index][0]});

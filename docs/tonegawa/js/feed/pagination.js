@@ -2,6 +2,15 @@ import { LIMITS } from '../core/config.js';
 import { compareEvents, matchesFilter, nowSeconds, sortEvents, stableJSON } from '../core/utils.js';
 
 const boundaryWarning = 'リレーの件数制限で同じ秒の境界を確認できませんでした。現在位置を維持しています。「最新」または表示位置を変えて読み込めます。';
+const downBoundaryWarning = '同じ秒の投稿集中またはリレーの件数制限で、この位置から先を確認できなかった。未取得の投稿は飛ばしていない。日付の再指定や表示位置の変更で読み直せる。';
+
+/** A paging cursor narrows the original filter; it must never erase its bounds. */
+function intersectRange(filter, range, limit) {
+  const next = {...filter, ...range, limit};
+  if (filter.since !== undefined && range.since !== undefined) next.since = Math.max(filter.since, range.since);
+  if (filter.until !== undefined && range.until !== undefined) next.until = Math.min(filter.until, range.until);
+  return next.since !== undefined && next.until !== undefined && next.since > next.until ? null : next;
+}
 
 /** Manual, viewport-anchored pages. `events` is the current rendered timeline only. */
 export class EventPager {
@@ -19,13 +28,14 @@ export class EventPager {
   }
   older(anchor = null) { return this.load('older', anchor ?? sortEvents([...this.events.values()]).at(-1)); }
   async request(range, limit) {
-    const filters = this.baseFilters.map(f => ({...f, ...range, limit}));
-    const result = await this.query(filters);
+    const filters = this.baseFilters.map(filter => intersectRange(filter, range, limit)).filter(Boolean);
+    // Future days, dates before the epoch and empty intersections require no REQ.
+    const result = filters.length ? await this.query(filters) : {events: [], complete: true, sources: []};
     this.complete = result.complete;
     if (!result.complete) this.warning = result.ignored?.length && !result.errors?.length
       ? 'この読み込みに対応するリレーから情報を取得できませんでした。現在位置は維持しています。'
       : 'リレーから取得できませんでした。現在位置は進めていません。';
-    const events = sortEvents(result.events);
+    const events = sortEvents(result.events.filter(event => filters.some(filter => matchesFilter(event, filter))));
     // The wire path supplies one independent coverage record per relay/filter.
     // A union count cannot establish that every stream reached the same cursor.
     const sources = result.sources ?? filters.map(filter => {
@@ -35,8 +45,10 @@ export class EventPager {
     return {...result, events, sources};
   }
   safePrefix(result) {
-    const boundaries = result.sources.filter(s => !s.exhausted && s.oldest).map(s => s.oldest);
-    const floor = sortEvents(boundaries)[0];
+    let floor = null;
+    for (const source of result.sources) {
+      if (!source.exhausted && source.oldest && (!floor || compareEvents(source.oldest, floor) < 0)) floor = source.oldest;
+    }
     return floor ? result.events.filter(e => compareEvents(e, floor) <= 0) : result.events;
   }
   snapshot() {
@@ -51,14 +63,18 @@ export class EventPager {
   }
   async perform(direction, anchor, now) {
     this.warning = ''; let page;
+    // Upward searches should also stop at the selected day's end, even when
+    // the real current time is months or years later.
+    if (this.baseFilters.length) now = Math.min(now, Math.max(...this.baseFilters.map(filter => filter.until ?? now)));
     if (direction === 'latest' || !anchor) {
       const result = await this.request({until: now}, this.size);
       // Even a NONEMPTY partial result can contain holes. Do not turn it into
       // the next cursor, and do not erase the current screen on a failed read.
       if (!result.complete) return [];
-      page = this.safePrefix(result).filter(e => e.created_at <= now).slice(0, this.size);
+      const candidates = this.safePrefix(result).filter(e => e.created_at <= now);
+      page = candidates.slice(0, this.size);
       this.events.clear(); this.search = null; this.downSearch = null;
-      this.exhausted = !page.length && result.sources.every(s => s.exhausted);
+      this.exhausted = candidates.length <= this.size && result.sources.every(s => s.exhausted);
       if (result.sources.some(s => s.blocked)) this.warning = 'リレーの件数制限で未確認の境界があります。確認できた範囲のみ表示しています。';
     } else if (direction === 'older') page = await this.below(anchor, now);
     else page = await this.above(anchor, now);
@@ -67,22 +83,35 @@ export class EventPager {
   }
   async below(anchor, now) {
     this.search = null;
+    if (this.downSearch?.anchor === anchor.id && this.downSearch.blocked) {
+      this.warning = downBoundaryWarning;
+      return [];
+    }
     // NIP-01 has an inclusive timestamp, not an exclusive (timestamp,id) cursor.
     // Request the known same-second prefix too, then add at most 30 new rows.
-    const prefix = [...this.events.values()].filter(e => e.created_at === anchor.created_at && e.id <= anchor.id).length;
+    let prefix = 0;
+    for (const event of this.events.values()) if (event.created_at === anchor.created_at && event.id <= anchor.id) prefix++;
     let limit = this.downSearch?.anchor === anchor.id ? this.downSearch.limit : Math.min(LIMITS.maxPageLimit, this.size + prefix);
+    let progress = this.downSearch?.anchor === anchor.id ? this.downSearch.progress : null;
+    let blocked = false;
     for (let attempt = 0; attempt < LIMITS.upwardQueries; attempt++) {
       const result = await this.request({until: Math.min(now, anchor.created_at)}, limit);
-      const page = this.safePrefix(result).filter(e => compareEvents(e, anchor) > 0).slice(0, this.size);
       if (!result.complete) return []; // Preserve the cursor when a relay is missing.
-      if (page.length) { this.exhausted = false; this.downSearch = null; return page; }
+      const candidates = this.safePrefix(result).filter(e => compareEvents(e, anchor) > 0);
+      const page = candidates.slice(0, this.size);
+      if (page.length) {
+        this.exhausted = candidates.length <= this.size && result.sources.every(s => s.exhausted);
+        this.downSearch = null;
+        return page;
+      }
       if (result.sources.every(s => s.exhausted)) { this.exhausted = true; this.downSearch = null; return []; }
-      if (result.sources.some(s => s.blocked)) break;
-      if (limit >= LIMITS.maxPageLimit) break;
+      const next = result.sources.map(source => `${source.count}:${source.oldest?.id ?? ''}`).join('|');
+      if (result.sources.some(s => s.blocked) || next === progress || limit >= LIMITS.maxPageLimit) { blocked = true; break; }
+      progress = next;
       limit = Math.min(LIMITS.maxPageLimit, limit * 2);
     }
-    this.downSearch = {anchor: anchor.id, limit};
-    this.warning = '同じ秒の投稿集中またはリレーの件数制限で、この位置から先を確認できませんでした。未取得を飛ばさず同じ位置から再試行します。';
+    this.downSearch = {anchor: anchor.id, limit, progress, blocked};
+    this.warning = downBoundaryWarning;
     return [];
   }
   async above(anchor, now) {
