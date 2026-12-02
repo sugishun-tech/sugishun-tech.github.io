@@ -65,10 +65,11 @@ export function referenceHref(reference) {
 }
 export function linkHref(raw) {
   if (/^nostr:/i.test(raw)) {
-    const reference = nostrReference(raw);
     // Only public NIP-19 prefixes are allowed, including malformed references
     // as ordinary protocol links. Never link or send an nsec to another service.
-    return reference ? referenceHref(reference) : TYPES.test(raw.slice(6)) && raw.length <= CONTENT_LIMITS.reference ? raw : '';
+    // Validation would return the same URI even for a bad checksum. Avoid
+    // decoding every key just to retain its original public protocol link.
+    return raw.length <= CONTENT_LIMITS.reference && TYPES.test(raw.slice(6)) ? raw : '';
   }
   return safeURL(raw);
 }
@@ -132,7 +133,7 @@ export function imageMetadata(event) {
   }
   return records;
 }
-export function webReference(raw, metadata=new Map(), {images=true}={}) {
+export function webReference(raw, metadata, {images=true}={}) {
   const href=safeURL(raw); if (!href) return null;
   const url=new URL(href);
   // Nonstandard ports are allowed for HTTPS image hosts, never providers.
@@ -148,7 +149,7 @@ export function webReference(raw, metadata=new Map(), {images=true}={}) {
     else id=/^\/shorts\/([^/]+)\/?$/.exec(url.pathname)?.[1];
   } else if (!url.port && ['youtu.be','www.youtu.be'].includes(host)) id=/^\/([^/]+)\/?$/.exec(url.pathname)?.[1];
   if (id && VIDEO_ID.test(id)) return {type:'youtube',id,href:`https://www.youtube.com/watch?v=${id}`,raw};
-  const meta=metadata.get(href) ?? {};
+  const meta=metadata?.get(href) ?? {};
   if (images && url.protocol==='https:' && (IMAGES.test(url.pathname) || IMAGE_MIMES.has(meta.mime))) {
     return {type:'image',href,raw,...meta};
   }

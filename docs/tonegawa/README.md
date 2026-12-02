@@ -4,6 +4,8 @@
 
 指定したNostrユーザーの投稿本文と日時だけを表示する、GitHub Pages向けの閲覧専用サイト。
 
+本文とX・YouTube・画像の枠は最大550px。狭い画面では左右の余白を残して縮む。
+
 ## 公開
 
 1. GitHubで `tonegawa` リポジトリを作り、このフォルダの中身を `main` にpushする。`.github` も含める。
@@ -40,4 +42,4 @@ npm run serve
 
 公開手順と更新の仕組みは [docs/OPERATIONS.md](docs/OPERATIONS.md)、SEOは [docs/SEO.md](docs/SEO.md) を参照。
 
-1.1.0の修正内容と検証は [docs/CHANGES-1.1.0.md](docs/CHANGES-1.1.0.md)、[docs/TESTING.md](docs/TESTING.md) に記載。
+1.1.1の修正内容と検証は [docs/CHANGES-1.1.1.md](docs/CHANGES-1.1.1.md)、[docs/TESTING-1.1.1.md](docs/TESTING-1.1.1.md) に記載。

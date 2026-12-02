@@ -4,6 +4,18 @@ import { EventPager } from './pagination.js';
 import { renderPostHTML } from '../ui/render.js';
 import { mountEmbeds, disposeEmbeds } from '../ui/embeds.js';
 
+// Posts stay in vertical document order. Find a viewport edge without measuring
+// every loaded post; always read live geometry so late media resizes are safe.
+function lowerBound(length, before) {
+  let low = 0, high = length;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (before(middle)) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
 /** Only explicit button clicks read the relay. Scroll selects an anchor. */
 export class FeedView {
   constructor({list, toolbar, status, start, reader, events = [], basePath = './', day = null}) {
@@ -12,6 +24,7 @@ export class FeedView {
     this.operation = null;
     this.readCursors = {};
     this.nodes = new Map();
+    this.rows = [];
     this.buttons = Object.fromEntries([...toolbar.querySelectorAll('[data-direction]')].map(node => [node.dataset.direction, node]));
     this.pager = new EventPager(filters => reader.query(filters), [{authors: [AUTHOR], kinds: [...POST_KINDS],
       ...(day ? {since: day.since, until: day.until} : {})}], PAGE_SIZE);
@@ -37,13 +50,24 @@ export class FeedView {
 
   current(direction) {
     const {top, bottom} = this.viewport();
-    const rows = [...this.list.querySelectorAll(':scope > .post')].map(node => ({node, rect: node.getBoundingClientRect()}));
-    const visible = rows.filter(({rect}) => rect.bottom > top + 1 && rect.top < bottom - 1);
-    const selected = direction === 'older' ? visible.at(-1) : visible[0];
-    if (selected) return this.pager.events.get(selected.node.dataset.eventId);
+    const rows = this.rows;
+    const measured = new Map();
+    const rect = index => {
+      if (!measured.has(index)) measured.set(index, rows[index].getBoundingClientRect());
+      return measured.get(index);
+    };
     if (rows.length) {
-      const nearest = rows.reduce((a, b) => Math.abs(b.rect.top - top) < Math.abs(a.rect.top - top) ? b : a);
-      return this.pager.events.get(nearest.node.dataset.eventId);
+      const first = lowerBound(rows.length, index => rect(index).bottom <= top + 1);
+      if (first < rows.length && rect(first).top < bottom - 1) {
+        const selected = direction === 'older'
+          ? lowerBound(rows.length, index => rect(index).top < bottom - 1) - 1 : first;
+        return this.pager.events.get(rows[selected].dataset.eventId);
+      }
+      // In a gap or outside the timeline, preserve the nearest-row behavior.
+      const next = lowerBound(rows.length, index => rect(index).top < top);
+      const nearest = next === rows.length || (next > 0 &&
+        Math.abs(rect(next - 1).top - top) <= Math.abs(rect(next).top - top)) ? next - 1 : next;
+      return this.pager.events.get(rows[nearest].dataset.eventId);
     }
     const events = sortEvents([...this.pager.events.values()]);
     return direction === 'older' ? events.at(-1) : events[0];
@@ -51,7 +75,8 @@ export class FeedView {
 
   scrollAnchor() {
     const {top} = this.viewport();
-    const node = [...this.list.querySelectorAll(':scope > .post')].find(row => row.getBoundingClientRect().bottom > top + 1);
+    const index = lowerBound(this.rows.length, index => this.rows[index].getBoundingClientRect().bottom <= top + 1);
+    const node = this.rows[index];
     return node ? {id: node.dataset.eventId, top: node.getBoundingClientRect().top} : null;
   }
 
@@ -132,6 +157,7 @@ export class FeedView {
       }
     }
     const additions = [];
+    const rows = [];
     let cursor = this.list.firstElementChild;
     for (const event of events) {
       let node = this.nodes.get(event.id);
@@ -144,7 +170,9 @@ export class FeedView {
       }
       if (node !== cursor) this.list.insertBefore(node, cursor);
       else cursor = cursor.nextElementSibling;
+      rows.push(node);
     }
+    this.rows = rows;
     if (!events.length) {
       const message = document.createElement('p');
       message.className = 'empty-state';

@@ -1,26 +1,38 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { getEventListeners } from 'node:events';
 import { mountEmbeds, disposeEmbeds } from '../js/ui/embeds.js';
 
 /** Small DOM/event fixture: no layout, remote provider content or network is simulated. */
 function setup(t, {onSource, timeout = 1000} = {}) {
   const document = new EventTarget(), window = new EventTarget();
-  const sources = [], intersections = [], mutations = [];
+  const sources = [], intersections = [], mutations = [], removedNodes = [];
   const all = (node, predicate) => [...(predicate(node) ? [node] : []), ...node.children.flatMap(child => all(child,predicate))];
   class Element extends EventTarget {
     constructor(tag) {
       super(); this.tagName = tag.toUpperCase(); this.ownerDocument = document;
       this.children = []; this.parentNode = null; this.dataset = {}; this.attributes = new Map();
       this.className = ''; this._text = '';
-      if (this.tagName === 'IFRAME') this.contentWindow = {postMessage(){}};
+      if (this.tagName === 'IFRAME') this.contentWindow = null;
       if (this.tagName === 'IMG') { this.complete = false; this.naturalWidth = 0; }
     }
     get isConnected() { return this === document.body || !!this.parentNode?.isConnected; }
     get textContent() { return this._text + this.children.map(node => node.textContent).join(''); }
     set textContent(value) { this.replaceChildren(); this._text = String(value); }
-    append(...nodes) { for (const node of nodes) { node.remove(); node.parentNode = this; this.children.push(node); } }
+    append(...nodes) {
+      for (const node of nodes) {
+        node.remove(); node.parentNode = this; this.children.push(node);
+        if (node.tagName === 'IFRAME') node.contentWindow ||= {postMessage(){}};
+      }
+    }
     replaceChildren(...nodes) { for (const node of [...this.children]) node.remove(); this._text = ''; this.append(...nodes); }
-    remove() { if (this.parentNode) this.parentNode.children = this.parentNode.children.filter(child => child !== this); this.parentNode = null; }
+    remove() {
+      if (this.parentNode) {
+        if (this.parentNode.isConnected) removedNodes.push(this);
+        this.parentNode.children = this.parentNode.children.filter(child => child !== this);
+      }
+      this.parentNode = null;
+    }
     matches(selector) {
       if (selector === '[data-embed]') return !!this.dataset.embed;
       if (selector.startsWith('.')) return this.className.split(/\s+/).includes(selector.slice(1));
@@ -67,7 +79,11 @@ function setup(t, {onSource, timeout = 1000} = {}) {
     document,window,sources,createHost,
     mount:root => mountEmbeds(root ?? document.body,{timeout}),
     visible:() => { for (const observer of intersections) observer.callback([...observer.targets].map(target => ({target,isIntersecting:true}))); },
-    removed:() => { for (const observer of mutations) observer.callback([]); },
+    removed:() => {
+      const records = [{removedNodes: removedNodes.splice(0)}];
+      for (const observer of mutations) observer.callback(records);
+    },
+    mutated:records => { for (const observer of mutations) observer.callback(records); },
     flush:() => new Promise(resolve => setImmediate(resolve)),
     message:(source,origin,data) => { const event = new Event('message'); Object.assign(event,{source,origin,data}); window.dispatchEvent(event); },
   };
@@ -188,4 +204,65 @@ test('corrupted media IDs cannot create arbitrary frames', t => {
   assert.equal(host.querySelector('iframe'),null);
   assert.equal(other.querySelector('iframe'),null);
   assert.equal(dom.sources.length,0);
+});
+
+test('many active players share one message listener with exact-window routing', t => {
+  const dom = setup(t);
+  const hosts = Array.from({length: 32}, (_, index) => dom.createHost('x', String(index + 1)));
+  dom.mount(); dom.visible();
+  assert.equal(getEventListeners(dom.window, 'message').length, 1);
+  assert.equal(getEventListeners(dom.document, 'securitypolicyviolation').length, 1);
+  const frame = hosts[7].querySelector('iframe');
+  for (const [method, params] of [['twttr.private.resize', [{height: 700}]], ['twttr.private.rendered', []]]) {
+    dom.message(frame.contentWindow, 'https://platform.twitter.com', {'twttr.embed': {jsonrpc: '2.0', method, params}});
+  }
+  assert.equal(hosts[7].dataset.state, 'ready');
+  assert.equal(hosts.filter(host => host.dataset.state === 'ready').length, 1);
+  disposeEmbeds(dom.document.body);
+  assert.equal(getEventListeners(dom.window, 'message').length, 0);
+  assert.equal(getEventListeners(dom.document, 'securitypolicyviolation').length, 0);
+  assert.ok(hosts.every(host => host.querySelector('iframe') === null));
+});
+
+test('unrelated DOM changes do not walk all mounted jobs', t => {
+  const dom = setup(t);
+  let checks = 0;
+  for (let index = 0; index < 100; index++) {
+    const host = dom.createHost('x', String(index + 1));
+    Object.defineProperty(host, 'isConnected', {get() { checks++; return true; }});
+  }
+  dom.mount();
+  checks = 0;
+  dom.mutated([{removedNodes: []}, {removedNodes: [{isConnected: false}]}]);
+  assert.equal(checks, 0);
+});
+
+test('moving connected cards keeps their players, removing an ancestor cancels them', t => {
+  const dom = setup(t), host = dom.createHost('x', '123');
+  const wrapper = dom.document.createElement('section');
+  dom.document.body.append(wrapper);
+  dom.mount(); dom.visible();
+  const frame = host.querySelector('iframe');
+  wrapper.append(host); dom.removed();
+  assert.equal(host.querySelector('iframe'), frame);
+  wrapper.remove(); dom.removed();
+  assert.equal(host.querySelector('iframe'), null);
+  assert.equal(getEventListeners(dom.window, 'message').length, 0);
+});
+
+test('blocked provider frames fall back immediately without matching lookalike origins', t => {
+  const dom = setup(t), host = dom.createHost('x', '123');
+  dom.mount(); dom.visible();
+  const policy = blockedURI => {
+    const event = new Event('securitypolicyviolation');
+    Object.assign(event, {effectiveDirective: 'frame-src', blockedURI});
+    dom.document.dispatchEvent(event);
+  };
+  policy('https://platform.twitter.com.evil.example/embed/Tweet.html');
+  assert.equal(host.dataset.state, 'pending');
+  policy('https://platform.twitter.com/embed/Tweet.html');
+  assert.equal(host.dataset.state, 'failed');
+  assert.equal(host.querySelector('iframe'), null);
+  assert.ok(host.querySelector('.embed-source'));
+  assert.equal(getEventListeners(dom.document, 'securitypolicyviolation').length, 0);
 });

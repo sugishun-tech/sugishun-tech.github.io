@@ -228,6 +228,35 @@ test('Closing cancels both the active and queued request, and explicit reconnect
   } finally { h.reader.dispose(); }
 });
 
+test('Closing immediately after socket open cancels the pending REQ before it can send', async () => {
+  const sent = [];
+  let reader, cancelOnOpen = true;
+  class Socket {
+    constructor() {
+      this.readyState = 0;
+      queueMicrotask(() => {
+        this.readyState = 1;
+        this.onopen?.();
+        if (cancelOnOpen) reader.close();
+      });
+    }
+    send(raw) {
+      const message = JSON.parse(raw);
+      sent.push(message);
+      if (message[0] === 'REQ') this.onmessage?.({data: JSON.stringify(['EOSE', message[1]])});
+    }
+    close() { this.readyState = 3; this.onclose?.(); }
+  }
+  reader = new RelayReader({WebSocketImpl: Socket, gap: 0});
+  try {
+    await assert.rejects(reader.queryRaw([{}]), error => error.cancelled === true);
+    assert.deepEqual(sent, []);
+    cancelOnOpen = false;
+    assert.deepEqual(await reader.queryRaw([{}]), []);
+    assert.deepEqual(sent.map(message => message[0]), ['REQ', 'CLOSE']);
+  } finally { reader.dispose(); }
+});
+
 test('Closing between a short page and its repair cannot restart the abandoned read', async () => {
   const reader = new RelayReader();
   let requests = 0;

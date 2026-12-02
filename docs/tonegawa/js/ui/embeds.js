@@ -19,6 +19,18 @@ class EmbedManager {
     this.timeout = timeout;
     this.jobs = new Map();
     this.mounted = new WeakSet();
+    this.messages = new Map();
+    this.onMessage = event => {
+      const route = this.messages.get(event.source);
+      if (route && event.origin === route.origin) route.receive(event.data);
+    };
+    this.policies = new Set();
+    this.onPolicyViolation = event => {
+      if (!(event.effectiveDirective || event.violatedDirective)?.startsWith('frame-src')) return;
+      for (const route of this.policies) {
+        if (event.blockedURI === route.origin || event.blockedURI?.startsWith(route.origin + '/')) route.fail();
+      }
+    };
     const Observer = this.window?.IntersectionObserver ?? globalThis.IntersectionObserver;
     this.observer = Observer ? new Observer(entries => {
       for (const entry of entries) if (entry.isIntersecting) {
@@ -27,10 +39,37 @@ class EmbedManager {
       }
     }, {rootMargin:'200px'}) : null;
     const Mutation = this.window?.MutationObserver ?? globalThis.MutationObserver;
-    this.removals = Mutation ? new Mutation(() => {
-      for (const job of this.jobs.values()) if (!job.host.isConnected) job.cancel();
+    this.removals = Mutation ? new Mutation(records => {
+      if (!this.jobs.size) return;
+      // Additions and player/status updates do not require a full feed scan.
+      // A row moved within the document is still connected when delivered.
+      for (const record of records) for (const node of record.removedNodes) {
+        if (!node.isConnected) this.dispose(node);
+      }
     }) : null;
     this.removals?.observe(document.body, {childList:true, subtree:true});
+  }
+
+  routeFrame(frame, origin, receive) {
+    // contentWindow exists only after insertion into the live document.
+    const source = frame.contentWindow;
+    if (!source) return () => {};
+    if (!this.messages.size) this.window.addEventListener('message', this.onMessage);
+    this.messages.set(source, {origin, receive});
+    return () => {
+      this.messages.delete(source);
+      if (!this.messages.size) this.window.removeEventListener('message', this.onMessage);
+    };
+  }
+
+  watchPolicy(origin, fail) {
+    if (!this.policies.size) this.document.addEventListener('securitypolicyviolation', this.onPolicyViolation);
+    const route = {origin, fail};
+    this.policies.add(route);
+    return () => {
+      this.policies.delete(route);
+      if (!this.policies.size) this.document.removeEventListener('securitypolicyviolation', this.onPolicyViolation);
+    };
   }
 
   mount(root) {
@@ -55,7 +94,7 @@ class EmbedManager {
     if (!visual || !footer || !status || !href || !['image','youtube','x'].includes(type)) return null;
     if ((type === 'youtube' && !/^[a-zA-Z0-9_-]{11}$/.test(id ?? '')) ||
         (type === 'x' && !/^[1-9]\d{0,19}$/.test(id ?? ''))) return null;
-    const document = this.document, window = this.window;
+    const document = this.document;
     let stopped = false, started = false, timer = null;
     const cleanups = [];
     const listen = (target, name, handler) => {
@@ -132,21 +171,20 @@ class EmbedManager {
             send('command','addEventListener',['onReady']);
             send('command','addEventListener',['onError']);
           };
-          listen(window,'message',event => {
-            if (!alive() || event.source !== frame.contentWindow || event.origin !== origin) return;
-            const data = readMessage(event.data);
+          const receive = message => {
+            if (!alive()) return;
+            const data = readMessage(message);
             if (data?.event === 'onReady') { clearInterval(interval); ready(); }
             else if (data?.event === 'onError') fail('動画を埋め込めませんでした。YouTubeで開いてください');
-          });
+          };
           listen(frame,'load',handshake);
           listen(frame,'error',() => fail());
-          listen(document,'securitypolicyviolation',event => {
-            if (event.violatedDirective?.startsWith('frame-src') && event.blockedURI?.startsWith(origin)) fail();
-          });
+          cleanups.push(this.watchPolicy(origin, fail));
           // A finite postMessage handshake, not network polling.
           interval = setInterval(handshake,500);
           cleanups.push(() => clearInterval(interval));
           visual.append(frame);
+          cleanups.push(this.routeFrame(frame, origin, receive));
           deadline();
           frame.src = url.href;
         } else if (type === 'x') {
@@ -156,9 +194,9 @@ class EmbedManager {
           const frame = frameElement('x-player', 'Xの投稿', 'no-referrer', 'allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox');
           frame.height = '300';
           let rendered = false, height = 0;
-          listen(window,'message',event => {
-            if (!alive() || event.source !== frame.contentWindow || event.origin !== origin) return;
-            const data = readMessage(event.data)?.['twttr.embed'];
+          const receive = message => {
+            if (!alive()) return;
+            const data = readMessage(message)?.['twttr.embed'];
             if (data?.jsonrpc !== '2.0') return;
             if (data.method === 'twttr.private.no_results') { fail(); return; }
             if (data.method === 'twttr.private.rendered') rendered = true;
@@ -169,9 +207,11 @@ class EmbedManager {
               frame.height = String(height);
             }
             if (rendered && height) ready();
-          });
+          };
           listen(frame,'error',() => fail());
           visual.append(frame);
+          cleanups.push(this.routeFrame(frame, origin, receive));
+          cleanups.push(this.watchPolicy(origin, fail));
           deadline();
           frame.src = url.href;
         }
@@ -188,13 +228,14 @@ class EmbedManager {
   }
 
   dispose(root) {
-    for (const job of [...this.jobs.values()]) {
-      if (root === this.document || root === job.host || root.contains(job.host)) job.cancel();
-    }
     if (root === this.document) {
+      for (const job of this.jobs.values()) job.cancel();
       this.observer?.disconnect();
       this.removals?.disconnect();
       managers.delete(this.document);
+    } else {
+      this.jobs.get(root)?.cancel();
+      for (const host of root.querySelectorAll?.('[data-embed]') ?? []) this.jobs.get(host)?.cancel();
     }
   }
 }

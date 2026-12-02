@@ -1,10 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { AUTHOR } from '../js/core/config.js';
 import { sortEvents, matchesFilter } from '../js/core/utils.js';
 import { validateSnapshot, fetchSnapshot } from '../scripts/lib/snapshot.mjs';
-import { normalizeSiteURL, renderDocument, renderRSS, renderSitemap, paginatePosts, safeJSON, xml, hash } from '../scripts/lib/templates.mjs';
-import { parseArguments, siteFiles } from '../scripts/build.mjs';
+import { normalizeSiteURL, renderDocument, renderRSS, renderSitemap, paginatePosts, safeJSON, xml, hash, excerpt } from '../scripts/lib/templates.mjs';
+import { parseArguments, siteFiles, writeSite } from '../scripts/build.mjs';
 
 const event = (number, created_at = 1700000000 - number, content = `投稿 ${number}`) => ({
   id: number.toString(16).padStart(64, '0'), pubkey: AUTHOR, kind: 1, created_at,
@@ -56,6 +59,17 @@ test('uncapped same-second group smaller than known result cap is complete', asy
   const expected = Array.from({length: 95}, (_, index) => event(index + 1, 1700000000));
   const result = await fetchSnapshot(reader(expected), {now: 1700000000});
   assert.deepEqual(result.events, expected);
+});
+
+test('snapshot retains only the current boundary count across changing second sizes', async () => {
+  const expected = [];
+  for (const [offset, count] of [6, 49, 3, 91, 1, 29, 2].entries()) {
+    for (let index = 0; index < count; index++) expected.push(event(expected.length + 1, 1700000000 - offset));
+  }
+  const relay = reader(expected, 100);
+  const result = await fetchSnapshot(relay, {now: 1700000000, pageSize: 30});
+  assert.deepEqual(result.events, sortEvents(expected));
+  assert.ok(result.queries < 20);
 });
 
 test('snapshot propagates incomplete reads, bounds growth, and rejects outside filters', async () => {
@@ -134,6 +148,15 @@ test('RSS/XML text remains XML-safe without invalid control or lone surrogate ch
   assert.equal(xml('a\t\nb'), 'a\t\nb');
 });
 
+test('metadata excerpts preserve whitespace and whole Unicode characters at the cutoff', () => {
+  const reference = (text, length) => [...String(text).replace(/\s+/g, ' ').trim()].slice(0, length).join('');
+  const texts = ['', ' \n\t ', '  日本語\t😀\n本文  ', '😀😀😀', '\u00a0先頭\u3000末尾\u2028',
+    'a' + ' '.repeat(20000), '冒頭 ' + '長い本文 😀 '.repeat(25000)];
+  for (const text of texts) for (const length of [0, 1, 2, 3, 4, 64, 140]) {
+    assert.equal(excerpt(text, length), reference(text, length));
+  }
+});
+
 test('large timeline pages split by payload size and preserve all posts', () => {
   const events = Array.from({length: 10}, (_, index) => event(index + 1, 1700000000 - index, 'x'.repeat(120000)));
   const pages = paginatePosts(events, 30);
@@ -147,4 +170,32 @@ test('CLI parsing never mixes offline and signed imports or accepts unknown opti
   assert.throws(() => parseArguments(['--site-url']));
   assert.throws(() => parseArguments(['--skip-verification']));
   assert.ok(!safeJSON('</script>').includes('</script>'));
+});
+
+test('site output is replaced completely on success and retained after a later rendering failure', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'tonegawa-build-test-'));
+  const output = path.join(root, 'dist');
+  try {
+    await fs.mkdir(path.join(root, 'assets'));
+    await fs.mkdir(path.join(root, 'js'));
+    await fs.writeFile(path.join(root, 'assets', 'style.css'), 'body { margin: 0; }');
+    await fs.writeFile(path.join(root, 'js', 'app.js'), 'export {};');
+    await fs.writeFile(path.join(root, 'LICENSE'), 'test fixture');
+    const options = {siteUrl: 'https://example.org/tonegawa/', pageSize: 1};
+    await writeSite([event(1)], options, {root, output});
+    const previous = await fs.readFile(path.join(output, 'index.html'), 'utf8');
+    await fs.writeFile(path.join(output, 'stale.txt'), 'keep on failure');
+    const invalid = Array.from({length: 40}, (_, index) => event(index + 10));
+    invalid[25] = {...invalid[25], id: 'invalid'};
+    await assert.rejects(writeSite(invalid, options, {root, output}), /Invalid post/);
+    assert.equal(await fs.readFile(path.join(output, 'index.html'), 'utf8'), previous);
+    assert.equal(await fs.readFile(path.join(output, 'stale.txt'), 'utf8'), 'keep on failure');
+    assert.deepEqual((await fs.readdir(root)).filter(name => name.startsWith('.tonegawa-')), []);
+    await writeSite([event(2)], options, {root, output});
+    await assert.rejects(fs.access(path.join(output, 'stale.txt')), {code: 'ENOENT'});
+    await assert.rejects(fs.access(path.join(output, 'posts', event(1).id)), {code: 'ENOENT'});
+    assert.match(await fs.readFile(path.join(output, 'index.html'), 'utf8'), /投稿 2/);
+    assert.equal(await fs.readFile(path.join(output, 'assets', 'style.css'), 'utf8'), 'body { margin: 0; }');
+    assert.deepEqual((await fs.readdir(root)).filter(name => name.startsWith('.tonegawa-')), []);
+  } finally { await fs.rm(root, {recursive: true, force: true}); }
 });

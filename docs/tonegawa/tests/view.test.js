@@ -154,3 +154,59 @@ test('an empty date stops Down, while a failed date remains retryable', async t 
   assert.match(feed.status.textContent, /指定日の投稿はない/);
   assert.equal(calls.length, 2);
 });
+
+function geometryFeed(layout, viewport = {top: 73, bottom: 810}) {
+  let measurements = 0;
+  const feed = Object.create(FeedView.prototype);
+  feed.viewport = () => viewport;
+  const events = layout.map((_, index) => event(index + 1, 10000 - index));
+  feed.pager = {events: new Map(events.map(item => [item.id, item]))};
+  feed.rows = layout.map((_, index) => ({dataset: {eventId: events[index].id}, getBoundingClientRect: () => {
+    measurements++;
+    return layout[index];
+  }}));
+  return {feed, events, measurements: () => measurements};
+}
+
+test('viewport edges match the full scan across variable heights, gaps and outside positions', () => {
+  let seed = 71821;
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32);
+  for (let iteration = 0; iteration < 300; iteration++) {
+    let y = -Math.floor(random() * 50000);
+    const layout = Array.from({length: 250}, () => {
+      const top = y, bottom = top + 20 + Math.floor(random() * 800);
+      y = bottom + Math.floor(random() * 200);
+      return {top, bottom};
+    });
+    const viewport = {top: 73, bottom: 150 + Math.floor(random() * 1000)};
+    const {feed, events} = geometryFeed(layout, viewport);
+    const visible = layout.map((rect, index) => ({...rect, index}))
+      .filter(rect => rect.bottom > viewport.top + 1 && rect.top < viewport.bottom - 1);
+    const nearest = layout.reduce((best, rect, index) =>
+      Math.abs(rect.top - viewport.top) < Math.abs(layout[best].top - viewport.top) ? index : best, 0);
+    assert.equal(feed.current('newer'), events[visible[0]?.index ?? nearest]);
+    assert.equal(feed.current('older'), events[visible.at(-1)?.index ?? nearest]);
+    const first = layout.findIndex(rect => rect.bottom > viewport.top + 1);
+    assert.deepEqual(feed.scrollAnchor(), first < 0 ? null : {id: events[first].id, top: layout[first].top});
+  }
+});
+
+test('large timelines measure logarithmically and use fresh geometry after media resizes', () => {
+  const layout = Array.from({length: 10000}, (_, index) => ({top: index * 100 - 500000, bottom: index * 100 - 499900}));
+  const {feed, events, measurements} = geometryFeed(layout);
+  assert.equal(feed.current('newer'), events[5000]);
+  assert.equal(feed.current('older'), events[5008]);
+  assert.deepEqual(feed.scrollAnchor(), {id: events[5000].id, top: 0});
+  assert.ok(measurements() < 80, `only viewport edges need measurement, got ${measurements()}`);
+  // An image above the viewport grows: cached old rectangles would be wrong.
+  for (const rect of layout) { rect.top += 300; rect.bottom += 300; }
+  assert.equal(feed.current('newer'), events[4997]);
+  assert.deepEqual(feed.scrollAnchor(), {id: events[4997].id, top: 0});
+});
+
+test('viewport selection preserves boundary equality and nearest-row ties', () => {
+  const {feed, events} = geometryFeed([{top: -20, bottom: 74}, {top: 166, bottom: 210}], {top: 73, bottom: 167});
+  assert.equal(feed.current('older'), events[0], 'neither row crosses the strict visibility boundary; equal distance prefers the first');
+  assert.equal(feed.current('newer'), events[0]);
+  assert.deepEqual(feed.scrollAnchor(), {id: events[1].id, top: 166});
+});

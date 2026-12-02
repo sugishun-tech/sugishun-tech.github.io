@@ -34,8 +34,9 @@ export async function fetchSnapshot(reader, {
 } = {}) {
   if (!Number.isSafeInteger(now) || now < 0) throw new Error('スナップショット日時が不正です');
   if (!Number.isSafeInteger(pageSize) || pageSize < 1 || pageSize > maxLimit) throw new Error('ページ件数が不正です');
-  const seen = new Map(), perSecond = new Map();
+  const seen = new Map();
   let until = now, limit = pageSize, queries = 0, cap = relayMaxLimit, previous = null;
+  let boundaryTime = null, boundaryCount = 0;
   const request = async range => {
     if (++queries > maxQueries) throw new Error('取得回数の上限に達しました。公開中のサイトは更新していません');
     const filter = {authors: [AUTHOR], kinds: [...POST_KINDS], ...range};
@@ -49,20 +50,21 @@ export async function fetchSnapshot(reader, {
   while (true) {
     const batch = await request({until, limit});
     if (!batch.length) break;
-    const ids = batch.map(event => event.id).join(',');
-    if (previous && previous.until === until && previous.limit < limit && previous.ids === ids && previous.count >= previous.limit) {
+    const samePreviousBatch = previous?.until === until && previous.limit < limit &&
+      previous.events.length === batch.length && batch.every((event, index) => event.id === previous.events[index].id);
+    if (samePreviousBatch && previous.events.length >= previous.limit) {
       cap = cap === null ? batch.length : Math.min(cap, batch.length);
     }
-    let added = 0;
+    const tailTime = batch.at(-1).created_at;
+    let added = 0, tailCount = tailTime === boundaryTime ? boundaryCount : 0;
     for (const event of batch) {
       if (!seen.has(event.id)) {
         seen.set(event.id, event); added++;
-        perSecond.set(event.created_at, (perSecond.get(event.created_at) ?? 0) + 1);
+        if (event.created_at === tailTime) tailCount++;
       }
     }
     if (seen.size > maxPosts) throw new Error(`投稿件数が上限 ${maxPosts} 件を超えました。上限を増やして再実行してください`);
     onProgress({posts: seen.size, queries});
-    const tail = batch.at(-1), tailTime = tail.created_at;
     let hasOlder = false;
     if (batch.length < limit && (cap === null || batch.length < cap)) {
       // A response at the known cap cannot establish exhaustion, regardless
@@ -75,14 +77,16 @@ export async function fetchSnapshot(reader, {
       // response than both the request and the observed cap is exhaustive.
       if (!hasOlder && (cap === null || batch.length < cap)) break;
     }
-    const tailCount = perSecond.get(tailTime) ?? 0;
     const nextLimit = Math.min(maxLimit, Math.max(pageSize, tailCount + pageSize,
       tailTime === until && !added ? limit * 2 : 0));
     if (tailTime === until && !added && (nextLimit <= limit ||
-        (previous?.until === until && previous.limit < limit && previous.ids === ids))) {
+        samePreviousBatch)) {
       throw new Error(`同じ秒 (${tailTime}) の投稿をすべて取得できません。リレーの件数制限を確認してください。未取得を飛ばして公開する処理は中断しました`);
     }
-    previous = {until, limit, ids, count: batch.length};
+    // Only the inclusive boundary can occur again; older seconds have not
+    // been visited and newer seconds are outside the next request.
+    boundaryTime = tailTime; boundaryCount = tailCount;
+    previous = {until, limit, events: batch};
     until = tailTime;
     limit = nextLimit;
   }

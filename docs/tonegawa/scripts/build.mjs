@@ -54,12 +54,25 @@ export async function writeSite(events, options, {root = projectRoot, output = p
     for (const item of ['assets', 'js']) await fs.cp(path.join(root, item), path.join(staging, item), {recursive: true});
     await fs.copyFile(path.join(root, 'LICENSE'), path.join(staging, 'LICENSE'));
     let fileCount = 0;
+    const batch = [];
+    const flush = async () => {
+      // A bounded batch overlaps independent filesystem writes without
+      // keeping every rendered document in memory. Wait for all operations
+      // before cleanup if one fails, so none can recreate the staging tree.
+      const results = await Promise.allSettled(batch.splice(0).map(async ([relative, contents]) => {
+        const filename = path.join(staging, relative);
+        await fs.mkdir(path.dirname(filename), {recursive: true});
+        await fs.writeFile(filename, contents);
+      }));
+      const failed = results.find(result => result.status === 'rejected');
+      if (failed) throw failed.reason;
+    };
     for (const [relative, contents] of siteFiles(events, options)) {
-      const filename = path.join(staging, relative);
-      await fs.mkdir(path.dirname(filename), {recursive: true});
-      await fs.writeFile(filename, contents);
+      batch.push([relative, contents]);
+      if (batch.length === 8) await flush();
       fileCount++;
     }
+    if (batch.length) await flush();
     try { await fs.rename(output, backup); movedOld = true; }
     catch (error) { if (error.code !== 'ENOENT') throw error; }
     try { await fs.rename(staging, output); }

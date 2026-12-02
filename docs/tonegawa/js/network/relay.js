@@ -125,8 +125,12 @@ export class RelayReader {
   queryRaw(filters) {
     let fixed;
     try { fixed = fixedFilters(filters); } catch (error) { return Promise.reject(error); }
+    const epoch = this.epoch;
     return this.enqueue(async () => {
       await this.connect();
+      // Opening a socket yields. A pagehide/date change may cancel the read
+      // after onopen resolves but before this continuation gets to send REQ.
+      if (epoch !== this.epoch || this.disposed) throw new RelayError('接続を終了しました', [], { cancelled: true });
       return this.request(fixed);
     });
   }

@@ -2,8 +2,9 @@
  * Optional real-Chromium integration checks. No public relay/network is used.
  * Install Playwright and Chromium separately, then: node tests/browser.mjs
  * Set TONEGAWA_BROWSER_EXECUTABLE to an existing Chromium binary if needed.
- * Only the relay transport module is replaced by fixture data. The real app,
- * date parser, pager, DOM rendering, styles, GET navigation and build are used.
+ * Relay transport and external media responses are replaced by fixture data.
+ * The real app, date parser, pager, embed lifecycle, DOM rendering, styles,
+ * GET navigation and build are used.
  * Signature/WebSocket behavior is covered by relay.test.js, not this mock.
  */
 import assert from 'node:assert/strict';
@@ -32,9 +33,9 @@ const note = (id, time, content = `fixture post ${id}`) => ({id: id.toString(16)
 const inside = [note(1, day.until), ...Array.from({length: 65}, (_, index) => note(index + 2, day.until - (index + 1) * 1100)),
   note(67, day.since)];
 const fixture = [note(1001, day.until + 1), ...inside, note(1002, day.since - 1)];
-const mockRelay = `
+const mockRelay = (data = fixture) => `
 const {matchesFilter, sortEvents} = await import(new URL('../core/utils.js', import.meta.url));
-const events = ${JSON.stringify(fixture)};
+const events = ${JSON.stringify(data)};
 window.fixtureQueries = [];
 export class RelayReader {
   constructor() { this.closed = false; }
@@ -55,6 +56,23 @@ export class RelayReader {
   dispose() { this.close(); }
 }
 `;
+
+const mediaFixture = [
+  note(2001, day.until, 'Xの幅\nhttps://x.com/example/status/20'),
+  note(2002, day.until - 1, 'YouTubeの幅\nhttps://www.youtube.com/watch?v=M7lc1UVf-VE'),
+  note(2003, day.until - 2, '横長画像\nhttps://media.example/landscape.png'),
+  note(2004, day.until - 3, '縦長画像\nhttps://media.example/portrait.png'),
+  note(2005, day.until - 4, '折り返し ' + 'W'.repeat(1200)),
+];
+// Provider responses are deterministic fixtures, not a claim that live X or
+// YouTube playback works. The original iframe lifecycle and CSS run unchanged.
+const xFixture = `<!doctype html><meta charset="utf-8"><style>body{margin:0}article{box-sizing:border-box;max-width:550px;width:100%;border:1px solid #ccc;padding:16px}</style><article>X fixture</article><script>
+parent.postMessage({'twttr.embed':{jsonrpc:'2.0',method:'twttr.private.rendered',params:[]}}, '*');
+parent.postMessage({'twttr.embed':{jsonrpc:'2.0',method:'twttr.private.resize',params:[{height:300}]}}, '*');
+</script>`;
+const youtubeFixture = `<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#ddd}</style>YouTube fixture<script>
+parent.postMessage({event:'onReady'}, '*');
+</script>`;
 
 const types = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.json': 'application/json'};
@@ -95,14 +113,30 @@ try {
   for (const mode of ['source', 'built']) {
     const context = await browser.newContext({viewport: {width: 1280, height: 900}, timezoneId: 'UTC'});
     const errors = [], external = [];
+    let relayEvents = fixture;
     const page = await context.newPage();
     page.on('pageerror', error => errors.push(error.message));
     page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
     await context.route('**/*', async route => {
       const url = new URL(route.request().url());
-      if (url.origin !== origin) { external.push(url.href); await route.abort(); return; }
+      if (url.origin !== origin) {
+        if (relayEvents === mediaFixture) {
+          if (url.origin === 'https://platform.twitter.com') {
+            await route.fulfill({status: 200, contentType: 'text/html', body: xFixture}); return;
+          }
+          if (url.origin === 'https://www.youtube-nocookie.com') {
+            await route.fulfill({status: 200, contentType: 'text/html', body: youtubeFixture}); return;
+          }
+          if (url.origin === 'https://media.example') {
+            const height = url.pathname === '/portrait.png' ? 3600 : 630;
+            await route.fulfill({status: 200, contentType: 'image/svg+xml',
+              body: `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="${height}"><rect width="100%" height="100%" fill="#ddd"/></svg>`}); return;
+          }
+        }
+        external.push(url.href); await route.abort(); return;
+      }
       if (url.pathname.endsWith('/js/network/relay.js')) {
-        await route.fulfill({status: 200, contentType: 'text/javascript', body: mockRelay});
+        await route.fulfill({status: 200, contentType: 'text/javascript', body: mockRelay(relayEvents)});
       } else await route.continue();
     });
     const base = `${origin}/${mode === 'source' ? 'source' : 'built'}/`;
@@ -231,6 +265,54 @@ try {
       assert.equal(await page.locator('[data-direction="older"]').isDisabled(), true);
       assert.match(await page.locator('#feed-status').textContent(), /投稿はない/);
       if (query !== '?date=20260104') assert.equal(await countQueries(), 0);
+      cases++;
+    }
+
+    relayEvents = mediaFixture;
+    for (const width of [1280, 768, 550, 520, 375, 320]) {
+      await page.setViewportSize({width, height: 900});
+      await open('');
+      await page.locator('[data-direction="latest"]').click();
+      await settle();
+      assert.equal(await rows().count(), mediaFixture.length);
+      for (const card of await page.locator('.content-embed').all()) {
+        await card.scrollIntoViewIfNeeded();
+        await page.waitForFunction(element => element.dataset.state === 'ready', await card.elementHandle());
+      }
+      const measurements = await page.evaluate(() => {
+        const rect = node => { const r = node.getBoundingClientRect(); return {x: r.x, width: r.width, height: r.height}; };
+        return {
+          columns: ['.site-header', 'main', '.site-footer'].map(selector => {
+            const node = document.querySelector(selector), style = getComputedStyle(node);
+            return {x: rect(node).x + parseFloat(style.paddingLeft),
+              width: rect(node).width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)};
+          }),
+          cards: [...document.querySelectorAll('.content-embed')].map(node => rect(node)),
+          frames: [...document.querySelectorAll('.external-player')].map(node => rect(node)),
+          video: rect(document.querySelector('.youtube-player')),
+          images: [...document.querySelectorAll('.post-image')].map(node => ({...rect(node),
+            naturalWidth: node.naturalWidth, naturalHeight: node.naturalHeight})),
+        };
+      });
+      const expected = Math.min(550, width - (width <= 520 ? 32 : 48));
+      const close = (actual, wanted) => assert.ok(Math.abs(actual - wanted) < 1, `${width}px viewport: ${actual} vs ${wanted}`);
+      for (const column of measurements.columns) {
+        close(column.width, expected);
+        close(column.x, measurements.columns[0].x);
+      }
+      assert.equal(measurements.cards.length, 4);
+      for (const card of measurements.cards) {
+        close(card.width, expected);
+        close(card.x, measurements.columns[0].x);
+      }
+      assert.equal(measurements.frames.length, 2);
+      for (const frame of measurements.frames) close(frame.width, expected - 2);
+      close(measurements.video.height, measurements.video.width * 9 / 16);
+      for (const image of measurements.images) {
+        assert.ok(image.width <= expected - 2 && image.height <= (width <= 520 ? 520 : 680));
+        close(image.height, image.width * image.naturalHeight / image.naturalWidth);
+      }
+      await noOverflow();
       cases++;
     }
     assert.deepEqual(errors, [], `${mode}: browser console/page errors`);

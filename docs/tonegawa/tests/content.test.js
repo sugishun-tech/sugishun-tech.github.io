@@ -153,6 +153,15 @@ test('secret Nostr keys and URL credentials never become href targets', () => {
   assert.equal(imageMetadata(make('',[['imeta','url javascript:alert(1)','m image/png']])).size,0);
 });
 
+test('public Nostr protocol links preserve their spelling even with a malformed checksum', () => {
+  for (const uri of [note, npub, note.toUpperCase(), 'nostr:note1malformed']) {
+    assert.equal(linkHref(uri), uri);
+    assert.ok(renderTextHTML(uri).includes(`href="${uri}"`));
+  }
+  assert.equal(linkHref('nostr:note1' + 'a'.repeat(5000)), '');
+  assert.equal(linkHref('nostr:nsec1' + 'a'.repeat(58)), '');
+});
+
 test('mixed sentence punctuation never becomes part of an image URL', () => {
   for (const suffix of [').', '.)', ')]}', '.,!;:))]]}}']) {
     const text = image + suffix;

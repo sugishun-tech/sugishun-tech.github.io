@@ -10,7 +10,22 @@ const textEncoder = new TextEncoder();
 export const safeJSON = value => JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
 export const hash = value => createHash('sha256').update(value).digest('base64');
 export const dateISO = event => new Date(event.created_at * 1000).toISOString();
-export const excerpt = (text, length = 140) => [...String(text).replace(/\s+/g, ' ').trim()].slice(0, length).join('');
+export function excerpt(text, length = 140) {
+  if (length <= 0) return '';
+  let result = '', count = 0, space = false;
+  // Metadata only needs the beginning of a post. Do not allocate a Unicode
+  // array for the entire body each time a title or description is rendered.
+  for (const character of String(text)) {
+    if (/\s/u.test(character)) { space = count > 0; continue; }
+    if (space) {
+      result += ' '; space = false;
+      if (++count >= length) break;
+    }
+    result += character;
+    if (++count >= length) break;
+  }
+  return result;
+}
 
 export function normalizeSiteURL(value = '') {
   if (!value.trim()) return '';

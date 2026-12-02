@@ -12,7 +12,7 @@ function pow(x, n) { let r = 1n; x = mod(x); while (n) { if (n & 1n) r = r * x %
 function double([x, y, z]) {
   if (!z || !y) return INF;
   const a = x * x % P, b = y * y % P, c = b * b % P;
-  const d = mod(2n * (mod((x + b) * (x + b)) - a - c)), e = 3n * a % P;
+  const d = mod(2n * ((x + b) * (x + b) - a - c)), e = 3n * a % P;
   const nx = mod(e * e - 2n * d);
   return [nx, mod(e * (d - nx) - 8n * c), 2n * y * z % P];
 }
@@ -26,15 +26,22 @@ function add(a, b) {
   const nx = mod(r*r-hhh-2n*v);
   return [nx, mod(r*(v-nx)-s1*hhh), h*z1*z2%P];
 }
-// Public verification scalars only. Share the doublings for s*G + t*point
-// instead of doing two independent 256-bit multiplications. The four choices
-// live only for this verification; no public keys or events are cached.
+// Public verification scalars only. A two-bit window shares the doublings for
+// s*G + t*point and needs fewer additions than selecting each bit separately.
+// Only these fixed generator multiples survive a call; no keys/events are cached.
+const GENERATOR_PAIR = [INF, G, double(G)];
+GENERATOR_PAIR.push(add(GENERATOR_PAIR[2], G));
 function linearCombination(s, point, t) {
-  const choices = [INF, G, point, add(G, point)];
+  const multiples = [INF, point, double(point)];
+  multiples.push(add(multiples[2], point));
+  const choices = new Array(16);
+  for (let b = 0; b < 4; b++) for (let a = 0; a < 4; a++) {
+    choices[a + b * 4] = add(GENERATOR_PAIR[a], multiples[b]);
+  }
   let result = INF;
-  for (let bit = 1n << 255n; bit; bit >>= 1n) {
-    result = double(result);
-    const choice = (s & bit ? 1 : 0) | (t & bit ? 2 : 0);
+  for (let bit = 254n; bit >= 0n; bit -= 2n) {
+    result = double(double(result));
+    const choice = Number((s >> bit) & 3n) | Number(((t >> bit) & 3n) << 2n);
     if (choice) result = add(result, choices[choice]);
   }
   return result;

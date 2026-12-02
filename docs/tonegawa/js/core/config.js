@@ -1,5 +1,5 @@
 export const APP_NAME = 'tonegawa';
-export const VERSION = '1.1.0';
+export const VERSION = '1.1.1';
 export const AUTHOR = '125d1270811ffb7d9a4ac82a8689780bde22ab9f79e608df23a11683eee5d960';
 export const RELAY = 'wss://relay.tonegawa.uk/';
 export const POST_KINDS = Object.freeze([1]);
