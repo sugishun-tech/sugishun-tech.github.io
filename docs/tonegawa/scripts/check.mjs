@@ -29,8 +29,11 @@ for (const filename of await files(root)) {
   count++;
 }
 assert.equal(AUTHOR, '125d1270811ffb7d9a4ac82a8689780bde22ab9f79e608df23a11683eee5d960');
-assert.equal(RELAY, 'wss://relay.tonegawa.uk/');
+assert.equal(RELAY, 'wss://relay-jp.nostr.wirednet.jp/');
 assert.deepEqual(POST_KINDS, [1]);
+const index = await fs.readFile(path.join(root, 'index.html'), 'utf8');
+const connectSrc = index.match(/connect-src\s+([^;"]+)/)?.[1];
+assert.ok(connectSrc?.split(/\s+/).includes(new URL(RELAY).origin), 'Static CSP must permit the configured relay');
 for (const filename of await files(path.join(root, 'js'))) {
   const source = await fs.readFile(filename, 'utf8');
   assert.doesNotMatch(source, /localStorage|sessionStorage|indexedDB|window\.nostr|navigator\.serviceWorker/);

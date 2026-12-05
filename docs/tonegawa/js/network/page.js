@@ -1,9 +1,9 @@
 import { LIMITS } from '../core/config.js';
 import { sortEvents } from '../core/utils.js';
 
-// The fixed solo-relay advertises max_limit=100 (NIP-11). Treat this as
-// a conservative boundary, never as evidence that a same-second tail ended.
-// Raising the server cap is safe; lowering it also requires updating this value.
+// Local assumed relay result boundary, not a verified NIP-11 limit.
+// Never treat a response at this boundary as proof that a same-second tail ended.
+// If the actual relay cap is lower, update the configured boundary.
 export const RELAY_RESULT_LIMIT = LIMITS.relayMaxLimit;
 
 /** A short EOSE is not proof that the requested interval was exhausted.

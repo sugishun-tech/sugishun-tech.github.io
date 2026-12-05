@@ -1,7 +1,7 @@
 export const APP_NAME = 'tonegawa';
-export const VERSION = '1.1.1';
+export const VERSION = '1.1.2';
 export const AUTHOR = '125d1270811ffb7d9a4ac82a8689780bde22ab9f79e608df23a11683eee5d960';
-export const RELAY = 'wss://relay.tonegawa.uk/';
+export const RELAY = 'wss://relay-jp.nostr.wirednet.jp/';
 export const POST_KINDS = Object.freeze([1]);
 export const PAGE_SIZE = 30;
 export const DESCRIPTION = '俺の、俺による、俺のための情報を掲示する場。';

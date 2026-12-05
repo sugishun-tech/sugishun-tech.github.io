@@ -4,6 +4,8 @@
 
 指定したNostrユーザーの投稿本文と日時だけを表示する、GitHub Pages向けの閲覧専用サイト。
 
+接続先は `wss://relay-jp.nostr.wirednet.jp/` に固定。自前リレーは不要。
+
 本文とX・YouTube・画像の枠は最大550px。狭い画面では左右の余白を残して縮む。
 
 ## 公開

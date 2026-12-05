@@ -20,7 +20,7 @@ function cappedRelay(events, cap = 100) {
   return { connection, calls, pager };
 }
 
-test('A short result at the solo-relay 100-row cap never certifies same-second exhaustion', async () => {
+test('A short result at the simulated 100-row relay cap never certifies same-second exhaustion', async () => {
   const all = Array.from({ length: 101 }, (_, index) => note(index + 1, 100));
   const { connection } = cappedRelay(all);
   const result = await readPage(connection, { authors: [AUTHOR], kinds: [1], until: 100, limit: 130 });
