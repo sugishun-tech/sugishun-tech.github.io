@@ -36,4 +36,4 @@ Big5テスト https://sugishun-tech.github.io/big5/
 神経衰弱 https://sugishun-tech.github.io/memory_game/
 ペイント https://sugishun-tech.github.io/paint/
 Poker https://sugishun-tech.github.io/poker/
-
+カードゲーム https://sugishun-tech.github.io/cardgame/
