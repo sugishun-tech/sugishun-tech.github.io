@@ -1,0 +1,19 @@
+{
+  "file": "Inversion-Garden-UHD-4.mp4",
+  "sha256": "ecd62914784a079af6b4626de1d9778426c8583ec0c986df49865c448d4635b1",
+  "bytes": 364979647,
+  "seconds": 99,
+  "chapters": 10,
+  "frames": 5940,
+  "width": 3840,
+  "height": 2160,
+  "fps": 60,
+  "video_codec": "h264",
+  "audio_codec": "aac",
+  "sample_rate": 48000,
+  "channels": 2,
+  "aac_bps": 269964,
+  "pts_all_frames": "PASS",
+  "chapter_times": "PASS",
+  "A_V_duration_difference": 0
+}

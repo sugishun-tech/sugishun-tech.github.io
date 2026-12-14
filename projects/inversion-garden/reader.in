@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>転倒の庭 ｜ 実行譜</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;background:#0b1016;color:#ebe9e4;font:15px/1.7 system-ui,sans-serif;max-width:1340px;padding:28px clamp(16px,4vw,56px) 56px}header,section,footer,.flex{display:flex;align-items:center;gap:16px;flex-wrap:wrap}header,section{justify-content:space-between}header{border-bottom:1px solid #35404a;padding-bottom:20px}h1,h2{font:normal 27px/1.3 Georgia,"Noto Serif CJK JP",serif;margin:0}h1{letter-spacing:4px}h2{font-size:clamp(24px,3.3vw,43px)}small,#stats,#time,code,.mono{font:14px/1.65 ui-monospace,"DejaVu Sans Mono",monospace;font-variant-numeric:tabular-nums}small{color:#98acbd}strong,#time{color:#eab781}section{margin:22px 0 12px}#caption{color:#b5c1ca;margin:7px 0 0}button,select,input{font:inherit;background:#111b24;color:#f7f6ed;border:1px solid #344451;border-radius:4px;min-height:38px;padding:5px 12px;max-width:100%}select,button{cursor:pointer}button:hover,button:focus,select:focus{border-color:#dca465}input[type=range]{flex:1;min-width:130px;accent-color:#e7b577;padding:0}#readout{min-height:48px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border-top:1px solid #2e3944;padding-top:8px}#op{color:#73d2d6;font-size:16px}#detail{overflow-wrap:anywhere}#event{height:114px;overflow:auto;word-break:break-all;white-space:pre-wrap;color:#afbeca;font:14px/1.55 monospace}#frame{width:100%;height:auto;display:block}#chart{overflow-x:auto;margin:4px 0 14px}#holder{min-width:740px}#stats{color:#c4e8ee}footer{border-top:1px solid #35404a;padding-top:18px;align-items:start}footer p{flex:1;min-width:240px;margin:0;color:#a1b1be}details{margin:14px 0}summary{cursor:pointer}#go{background:#e5c097;color:#141a20;min-width:75px;border:0}#note{min-height:24px;color:#c8b69e}#counter{min-width:108px;text-align:right}p{margin:4px 0}#readout,.flex{gap:9px}#prev,#next{font-size:21px;padding:1px 18px}@media(max-width:600px){body{padding:16px}header{gap:10px}#menu{max-width:100%;font-size:14px}#counter{min-width:0}.flex{gap:6px}#time{width:100%}}
+</style>
+<header><h1>転倒の庭 <small>実行譜</small></h1><select id="menu" aria-label="アルゴリズム"></select></header>
+<section><div><h2 id="title"></h2><p id="caption"></p></div><div id="stats"></div></section>
+<div id="chart"><div id="holder"><canvas id="frame" width="2400" height="650"></canvas></div></div>
+<div class="flex"><button id="go">再生</button><button id="prev" aria-label="前の操作">‹</button><button id="next" aria-label="次の操作">›</button><input id="slide" type="range" min="0" value="0" aria-label="イベント番号"><small id="counter"></small><select id="speed" aria-label="速度"><option value="1">等速</option><option value=".25">¼ 倍</option><option value=".05" selected>¹⁄₂₀ 倍</option><option value=".01">¹⁄₁₀₀ 倍</option></select><span id="time"></span></div>
+<div id="readout"><code id="op"></code><span id="detail"></span></div>
+<div id="note"></div>
+<details><summary>イベントの原データと現在の主配列</summary><pre id="event"></pre></details>
+<footer>
+<p><strong>糸を読む</strong><br>上段は現在の位置、下段は安定に整列した場合の位置。数字は値、# は入力時の識別番号。糸を選ぶと一粒を追跡できる。同値の糸は交差しても転倒に数えない。</p>
+<p><strong>時刻を読む</strong><br>時刻は通し版のイベント発生時刻。矢印キーで1操作ずつ移動し、Home と End で両端に飛ぶ。主配列の数値はその操作の直後を示す。補助領域への書き込み中は主配列を保つ。</p>
+<p><strong>数を読む</strong><br>CMP はキー比較、SWP は明示的な交換、INV は転倒数。並列の一層は1操作。桁や度数による分類は比較に含めない。削除の場合、下段の空きは失われた入力を示す。</p>
+</footer>
+<script>
+'use strict'
+const tracks=/*DATA*/;
+const $=id=>document.getElementById(id), menu=$('menu'), slider=$('slide'), canvas=$('frame'),g=canvas.getContext('2d')
+const fmt=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0')
+const names={in:'入力',end:'終端',fix:'位置確定',carry:'循環移送',close:'巡回終了',read:'読み出し',compare:'比較',seek:'探索',split:'再帰区間',merge:'併合',swap:'交換',reverse:'反転開始',slide:'挿入移動',layer:'並列比較',put:'補助領域への出力',write:'主配列へ反映',drop:'削除',shuffle:'再抽選',key:'鍵の抽出',digit:'桁の選択',bin:'分類',fall:'落下',tree:'探索木',winner:'勝者の選択',forest:'レオナルド森林',rotate:'回転',shelf:'棚の配置',pile:'山の配置',equal:'同値区間',pivot:'分割区間',gap:'間隔変更',power:'境界の深さ',run:'単調区間',fallback:'ヒープ移行',break:'偏りの解消',gallop:'指数探索',block:'ブロック',bit:'反転ビット'}
+const chapter=['接触','記憶','分岐','重力','合流','放射','同期','漂流','同帰']
+let tr,states,inv,pos=0,chosen=-1,rank,k,N,active=false,at=0,last=0
+for(const [j,t] of tracks.entries()){
+ let o=document.createElement('option')
+ o.value=j;o.textContent=fmt(t.meta.start)+'　'+chapter[t.meta.ch]+'  ／  '+t.meta.name;menu.append(o)
+}
+function inversions(a){
+ let x=0;for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)x+=+(k[a[i]]>k[a[j]])
+ return x
+}
+function load(index){
+ pause();tr=tracks[index];menu.value=index;k=tr.keys;N=k.length
+ chosen=-1;pos=0;states=[];inv=[]
+ let a=k.map((_,i)=>i)
+ rank=[...a].sort((p,q)=>k[p]-k[q]||p-q)
+ for(let [op,i,j,d,c,s,z] of tr.events){
+    let b=a
+    if(['slide','swap','carry','layer','write','drop','shuffle'].includes(op))b=[...a]
+    if(op==='swap'||op==='carry')[b[i],b[j]]=[b[j],b[i]]
+    if(op==='slide')b.splice(j,0,b.splice(i,1)[0])
+    if(op==='layer')for(let [x,y,h] of z)if(h)[b[x],b[y]]=[b[y],b[x]]
+    if(op==='write'||op==='shuffle')b.splice(i,z.length,...z)
+    if(op==='drop')b.splice(i,1)
+    inv.push(b===a && states.length?inv[inv.length-1]:inversions(b));states.push(b);a=b
+ }
+ if(JSON.stringify(a)!==JSON.stringify(tr.out))throw Error('replay')
+ $('title').textContent=tr.meta.name;$('caption').textContent=tr.meta.jp
+ slider.max=states.length-1
+ seek(0)
+}
+function seek(p){
+ pos=Math.min(states.length-1,Math.max(0,p));slider.value=pos
+ const e=tr.events[pos],[op,i,j,d,c,s,z]=e,a=states[pos],b=states[Math.max(0,pos-1)]
+ const indices=op==='layer'?z.flatMap(([p,q])=>[b[p],b[q]]):[b[i],...(['compare','seek','swap','carry','bit','slide','pivot','reverse','merge','run','split'].includes(op)?[b[j]]:[])]
+ const high=new Set(indices.filter(Number.isInteger))
+ $('stats').textContent='N '+a.length+'　CMP '+c+'　SWP '+s+'　INV '+inv[pos]
+ $('counter').textContent=pos+' / '+slider.max
+ const tm=tr.ms[pos];$('time').textContent=fmt(tr.meta.start+tm/1000)+'.'+String(tm%1000).padStart(3,'0')
+ $('event').textContent='[op, i, j, depth, comparisons, swaps, payload]\n'+JSON.stringify(e)+'\nID  '+JSON.stringify(a)+'\n値  '+JSON.stringify(a.map(x=>k[x]))
+ $('op').textContent=op+'  /  '+(names[op]||'')
+ let detail=i<0?'':'i = '+i+(j>=0?'　j = '+j:'')
+ if(op==='compare'||op==='seek')detail+='　　'+k[b[i]]+(k[b[i]]===k[b[j]]?' = ':k[b[i]]<k[b[j]]?' < ':' > ')+k[b[j]]
+ if(op==='layer')detail=z.length+' 対のうち '+z.filter(x=>x[2]).length+' 対を交換'
+ if(op==='drop')detail='入力 #'+(1+b[i])+' を削除　残り '+a.length+' / '+N
+ if(op==='digit')detail+='　右シフト '+z+' bit'
+ if(op==='bin')detail+='　分類先 '+z
+ if(op==='put')detail='位置 '+i+' から補助領域の '+j+' へ'
+ if(op==='write')detail='位置 '+i+' から '+j+' までの '+z.length+' 要素を反映'
+ if(op==='end')detail=tr.fn==='stalin'?'非減少部分列。入力要素を保存しない。':'全要素を保存し、整列を完了。'
+ $('detail').textContent=detail+(d?'　深さ '+d:'')
+ $('note').textContent=chosen>=0?'選択中　#'+(chosen+1)+'　値 '+k[chosen]+'　現在位置 '+(a.includes(chosen)?a.indexOf(chosen):'削除済み')+'　安定整列時の位置 '+rank.indexOf(chosen)+'　／　再度選択で解除':tr.fn==='stalin'?'反例　／　削除による部分列抽出':tr.stable?'同値の入力順を保存する実装':'同値の入力順は保証しない'
+ let W=Math.max(1160,N*21+80)
+ canvas.width=W*2;canvas.height=330*2
+ $('holder').style.minWidth=Math.max(740,W*.74)+'px'
+ g.scale(2,2);g.textAlign='center';g.textBaseline='middle'
+ const x=i=>40+(W-80)*(i+.5)/N, y=60,bot=270
+ const hue=h=>{let q=k[h],v=(q-Math.min(...k))/Math.max(1,Math.max(...k)-Math.min(...k));return 'rgb('+[249-161*v,148+61*v,86+152*v].map(Math.round)+')'}
+ let paths=[]
+ for(let id of a){
+    const l=x(a.indexOf(id)),r=x(rank.indexOf(id)),show=chosen>=0?id===chosen:high.has(id)
+    let path=new Path2D()
+    path.moveTo(l,y);path.bezierCurveTo(l,155,r,175,r,bot)
+    paths.push([path,id,show])
+ }
+ paths.sort((a,b)=>a[2]-b[2])
+ for(let [path,id,h] of paths){
+    g.globalAlpha=h?1:chosen>=0?.16:.56;g.lineWidth=h?3:1.3;g.strokeStyle=h?'#f9ebe1':hue(id);g.stroke(path)
+ }
+ canvas.lines=paths
+ for(let row of [0,1]){
+    let list=row===0?a:rank
+    for(let i=0;i<list.length;i++){
+       const id=list[i],xx=x(i),yy=row?bot:y,h=chosen>=0?chosen===id:high.has(id)
+       g.fillStyle=h?'#fffaf5':hue(id);g.globalAlpha=a.includes(id)?1:.19
+       g.beginPath();g.arc(xx,yy,h?5:3,0,2*Math.PI);g.fill()
+       g.font='15px monospace';g.fillText(k[id],xx,yy+(row?21:-21))
+       g.font='11px monospace';g.globalAlpha*=.72;g.fillText('#'+(1+id),xx,yy+(row?41:-41))
+    }
+ }
+ g.globalAlpha=1
+}
+function pause(){active=false;$('go').textContent='再生'}
+function tick(now){
+ if(!active)return
+ at+=(now-last)*Number($('speed').value);last=now
+ let j=pos
+ while(j+1<tr.ms.length&&tr.ms[j+1]<=at)j++
+ if(j!==pos)seek(j)
+ if(pos===states.length-1)pause();else requestAnimationFrame(tick)
+}
+function step(d){pause();seek(pos+d)}
+$('go').onclick=()=>{if(active)return pause();if(pos===states.length-1)seek(0);active=true;$('go').textContent='停止';last=performance.now();at=tr.ms[pos];requestAnimationFrame(tick)}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1)
+menu.onchange=()=>load(+menu.value)
+slider.oninput=()=>{pause();seek(+slider.value)}
+document.onkeydown=e=>{
+ if(e.target.tagName==='SELECT')return
+ let d={ArrowLeft:-1,ArrowRight:1,Home:-1e6,End:1e6}[e.key]
+ if(d){e.preventDefault();step(d)}
+}
+canvas.onclick=e=>{
+ let a=canvas.getBoundingClientRect(),x=(e.clientX-a.left)*canvas.width/a.width,y=(e.clientY-a.top)*canvas.height/a.height
+ g.lineWidth=13
+ let item=[...canvas.lines].reverse().find(([p])=>g.isPointInStroke(p,x,y))
+ chosen=item&&item[1]!==chosen?item[1]:-1;seek(pos)
+}
+load(0)
+</script>
+</html>
