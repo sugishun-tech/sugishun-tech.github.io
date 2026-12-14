@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数学の構成</title><meta name="description" content="数の構成から解析・幾何・代数・計算と研究演習まで。概念の前提をたどって読む数学書。">
+<link rel="stylesheet" href="vendor/katex.min.css"><link rel="stylesheet" href="style.css">
+<script defer src="vendor/katex.min.js"></script><script defer src="text.js"></script><script defer src="parse.js"></script><script defer src="figures.js"></script><script defer src="links.js"></script><script defer src="app.js"></script>
+</head><body>
+<header><div class="bar">
+<a class="brand" href="#home">数学の構成</a>
+<nav aria-label="主メニュー">
+<a href="#toc">目次</a><a href="#find">検索</a><a href="#path">経路</a><a href="#map">依存図</a>
+<button id="printer">印刷</button>
+</nav></div></header>
+<div id="page"><aside id="rail" aria-label="章と節"></aside><main id="main" tabindex="-1"><noscript>本文を読むには JavaScript を有効にする。</noscript></main></div>
+<dialog id="printdlg"><form method="dialog"><h2>印刷と PDF 保存</h2>
+<label>範囲 <select id="scope"><option value="single">現在の節</option><option value="chapter">現在の章</option><option value="route">選択中の学習経路</option><option value="all">全巻</option></select></label>
+<p><label><input type="checkbox" id="sol" checked> 解答を含める</label></p>
+<p class="note">印刷画面で用紙を A4 に、出力先をプリンターまたは PDF に設定。全巻では組版に少し時間がかかる。</p>
+<div class="tools"><button>戻る</button><button type="button" class="action" id="goPrint">組版して印刷</button></div>
+<span id="printing" role="status"></span></form></dialog>
+<div id="paper"></div><div id="warn" role="status"></div>
+</body></html>
