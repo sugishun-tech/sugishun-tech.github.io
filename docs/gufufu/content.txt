@@ -1,5 +1,5 @@
 [基本情報]
-11;rgb:0000/0000/0000このページについて about.html
+このページについて about.html
 自己紹介 https://sugishun-tech.github.io/profile/
 黒歴史ソーシャルアカウント集 https://sugishun-tech.github.io/profile/social.html
 メール mail.html
