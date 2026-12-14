@@ -18,6 +18,7 @@ p進弦理論 https://sugishun-tech.github.io/stringtheory/
 
 [アート]
 異世界に行ったときの記憶 https://sugishun-tech.github.io/isekai/
+あいだのありか https://sugishun-tech.github.io/ehon/
 
 [自作便利ツール]
 市場監視 https://sugishun-tech.github.io/market/
