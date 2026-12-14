@@ -12,6 +12,7 @@ Separate the dots https://sugishun-tech.github.io/separate_the_dots/
 水底綾織記 https://sugishun-tech.github.io/minasoko/
 
 [謎テキスト]
+数学教科書 https://sugishun-tech.github.io/math/
 ジーンズに関する思考実験 https://sugishun-tech.github.io/jeans/
 p進弦理論 https://sugishun-tech.github.io/stringtheory/
 一般均衡理論 https://sugishun-tech.github.io/econ1/
