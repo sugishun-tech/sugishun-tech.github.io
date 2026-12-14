@@ -1,5 +1,5 @@
 [基本情報]
-このページについて about.html
+11;rgb:0000/0000/0000このページについて about.html
 自己紹介 https://sugishun-tech.github.io/profile/
 黒歴史ソーシャルアカウント集 https://sugishun-tech.github.io/profile/social.html
 メール mail.html
@@ -19,6 +19,7 @@ p進弦理論 https://sugishun-tech.github.io/stringtheory/
 [アート]
 異世界に行ったときの記憶 https://sugishun-tech.github.io/isekai/
 あいだのありか https://sugishun-tech.github.io/ehon/
+ソートアルゴリズム https://www.youtube.com/watch?v=CGoQtC3WZVM
 
 [自作便利ツール]
 市場監視 https://sugishun-tech.github.io/market/
