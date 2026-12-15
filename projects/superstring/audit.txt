@@ -1,0 +1,22 @@
+PDE sample points 121030
+NSNS_M2_match 2.8421709e-14
+R_NS_phase 9.7971744e-16
+T_left 5.6843419e-14
+T_right 5.6843419e-14
+Virasoro_minus_FD4 1.2629786e-11
+Virasoro_plus_FD4 1.2172929e-11
+antisymmetric 0.0000000e+00
+boundary_NN_or_DD 2.1147105e-13
+graviton_trace 1.2767565e-15
+orthogonality_FD4 3.3250069e-12
+periodicity 2.7061686e-15
+polarization_sum 1.1102230e-16
+symmetric 0.0000000e+00
+wave_FD4 7.2504361e-09
+winding_number 2.2204460e-16
+sampled vertices 1231200 max complex residual 1.13221e-15 seam distance 0 projected max |x| 5.58646 max |y-0.48| 2.92753
+samples 58818721
+max |F| 2.80601e-14
+max |F| / sum |z_j|^5 1.87860e-15
+max chart component error 9.27285e-15
+max seam gap 3.14018e-16

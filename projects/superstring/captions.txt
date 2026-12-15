@@ -1,0 +1,65 @@
+10|点が時空を進むと、一本の世界線を描く。|\tau\ \mapsto\ X^\mu(\tau)
+20|弦には、長さに沿ってもう一つの座標がある。|(\tau,\sigma)\ \mapsto\ X^\mu(\tau,\sigma)
+30|平坦な十次元時空で、まず古典解のボース部分を追う。|\mu=0,\ldots,9\qquad \psi^\mu_\pm=0
+40|両端が自由な開弦。端では、弦に沿った微分が消える。|\partial_\sigma X^i\,\vert_{\sigma=0,\pi}=0
+50|回転する直線。光速に達するのは、金色の両端だけだ。|X^0=A\tau,\qquad X^1+iX^2=A\cos\sigma\,e^{i\tau}
+60|端を持たない閉弦では、座標に周期性を課す。|X^\mu(\tau,\sigma+2\pi)=X^\mu(\tau,\sigma)
+67.5|円形の解では、弦全体が周期的に一点に縮む。|X^0=A\tau,\qquad X^1+iX^2=A\cos\tau\,e^{i\sigma}
+75|四つの空間座標を使えば、半径を保ったまま回転できる。|\mathbf{X}=A(\cos\tau\,\mathbf{e},\,\sin\tau\,\mathbf{e}),\quad \mathbf{e}=(\cos\sigma,\sin\sigma)
+82.5|第四の空間座標を落とすと、同じ円が伸び縮みして見える。|X^0=\sqrt{2}A\tau,\qquad |\mathbf{X}|^2=A^2
+90|金と緑は、弦を逆向きに伝わる二つの波。中央はその和だ。|\mathbf{X}=\mathbf{L}(\tau+\sigma)+\mathbf{R}(\tau-\sigma)
+100|左右の調和数は１と２。残光は弦が通った場所を示す。|(m,n)=(1,2)\qquad (\partial_\tau^2-\partial_\sigma^2)X^\mu=0
+110|調和数を２と３に上げる。波の振幅はそれぞれの整数に反比例する。|\mathbf{L}(u)=\frac{(\cos mu,\,\sin mu,\,0)}{2m}\qquad (m,n)=(2,3)
+120|右から来る波と左から来る波は、異なる平面で円を描く。|\mathbf{R}(v)=\frac{(\cos nv,\,\cos\beta\sin nv,\,\sin\beta\sin nv)}{2n},\quad\beta=1.25
+130|３と５。どの組でも、二つの波の接ベクトルは同じ長さを持つ。|(m,n)=(3,5)\qquad |\mathbf{L}'|=|\mathbf{R}'|=1/2
+140|時間成分を加えると、二つの接ベクトルはともに光的になる。|X^0=\tau\qquad (\partial_\tau X\pm\partial_\sigma X)^2=0
+150|時間を一本の軸にとる。光る輪は、世界面をある時刻で切った断面だ。|(X^1,\,X^0,\,X^2)=A(\cos\tau\cos\sigma,\,\tau,\,\cos\tau\sin\sigma)
+158|輪が一点になる瞬間、誘導計量も退化する。|\det h=-A^4\cos^4\tau
+166|回転する開弦が時空に残すのは、らせん状の帯だ。|X^1+iX^2=A\cos\sigma\,e^{i\tau},\quad 0\leq\sigma\leq\pi
+174|帯の縁をたどる二本の曲線は、端点の世界線だ。|h_{ab}=\partial_a X^\mu\partial_b X_\mu,\qquad h_{\tau\tau}=-A^2\sin^2\sigma
+182|二つの波を重ねた閉弦の世界面を、時間と二つの空間座標で見る。|(X^0,X^1,X^2,X^3)\ \mapsto\ (X^1,X^0,X^2)
+191|画面で線が交わっても、落とした座標で離れているかもしれない。|(m,n)=(2,3)\qquad X^3=\frac{\sin\beta}{6}\sin 3(\tau-\sigma)
+200|相互作用を、三つの穴を持つ球面として表す。|\Sigma=\mathbf{CP}^1\setminus\{-1,1,\infty\}
+210|高さは世界面を切るための変数。時空の時間とは区別する。|s=-\log|z^2-1|,\qquad s<0
+220|中央の鞍点で、一つの輪が八の字を経て二つに分かれる。|s=0:\quad (x^2+y^2)^2=2(x^2-y^2),\quad z=x+iy
+230|正の高さでは、二つの穴を別々の輪が囲む。|z=\pm\sqrt{1+e^{-s+i\theta}},\qquad s>0
+240|三本の筒の接続が表すのは、相互作用の位相構造だ。|\chi=2-2g-n=-1,\qquad g=0,\quad n=3
+250|IIA型理論の平行な２枚のＤ２ブレーンに、開弦の両端を置く。|0\leq\sigma\leq\pi,\qquad X^3=d\left(\sigma/\pi-1/2\right)
+260|面に垂直な座標は、それぞれの端で固定される。|X^3(\tau,0)=-d/2,\qquad X^3(\tau,\pi)=d/2
+270|面に沿って端点は動ける。白い線は、端での弦の接線だ。|\partial_\sigma X^1=\partial_\sigma X^2=0\qquad (\sigma=0,\pi)
+277.5|基本モードでは、両端が円周上の反対側を走る。|X^1+iX^2=A\cos(k\sigma)\,e^{ik\tau},\quad k=1
+285|二次モードでは、両端が同じ側を走る。|X^1+iX^2=A\cos(2\sigma)\,e^{2i\tau}
+292.5|ブレーンの間隔も、時間成分を決める制約に入る。|X^0=\tau\sqrt{4A^2+(d/\pi)^2}
+300|空間の一方向を円に丸める。円筒の軸は別の空間方向だ。|Y\sim Y+2\pi R
+310|金色の線に沿って閉弦を一周すると、円の方向にも一周する。|Y(\sigma+2\pi)-Y(\sigma)=2\pi wR,\qquad w=1
+320|同じ円を三周する配置を、弦に沿ってたどる。|X^1=A\cos\sigma,\qquad Y=3R\sigma\ \mathrm{mod}\ 2\pi R
+330|弦を切らず、円に沿って連続的に変形しても、巻き付き数は変わらない。|w=\frac{1}{2\pi R}\oint dY\ \in\ \mathbf{Z}
+340|もう一つの整数は、円に沿う運動量を決める。|\Psi(Y+2\pi R)=\Psi(Y),\qquad p_Y=n/R
+350|金の円を一周すると、水色の波の位相は二周する。|\Psi_n(Y)\propto e^{inY/R},\qquad n=2
+360|円の半径を弦の長さの単位で測る。右の円は左の円の双対だ。|r=R/\sqrt{\alpha'},\qquad r'=1/r
+370|水色の波の山の数と、金色の輪の数が入れ替わる。|(n,w)=(2,1)\ \longleftrightarrow\ (n',w')=(1,2)
+380|横軸は左向き、縦軸は右向きの無次元運動量。各点が整数の一組だ。|P_L=n/r+wr,\qquad P_R=n/r-wr
+390|双対変換で縦の符号だけが反転する。金色の点は同じ状態の二通りの記述だ。|(P_L,P_R)\ \longleftrightarrow\ (P_L,-P_R)
+400|横軸は半径の対数。運動量の寄与は半径とともに下がり、巻き付きの寄与は上がる。|n/r=2/r,\qquad wr=r
+410|白は、左右の励起数が異なるこの閉弦状態の質量。双対でも値は変わらない。|\sqrt{\alpha'}M=2/r+r,\qquad (N_L,N_R)_{\mathrm{NS},\mathrm{NS}}=(1/2,5/2)
+420|余剰６次元の候補の一つ、フェルマー五次超曲面を切ってみよう。|Q=\left\{[z]\in\mathbf{CP}^4\;\mid\;\sum_{j=0}^4 z_j^5=0\right\}
+426|二つの座標をゼロにして残るのは、実２次元の曲面だ。|z_0=-1,\quad z_3=z_4=0,\qquad z_1^5+z_2^5=1
+432|一つの複素数から、二つの五乗根を選ぶ。|z_1=\omega^a u^{1/5},\qquad z_2=\omega^b(1-u)^{1/5}
+440|一般の点では、一方に５通り、もう一方にも５通りの選び方がある。|\omega=e^{2\pi i/5},\qquad a,b\in\{0,1,2,3,4\}
+448|２５枚の枝は、五乗根の選択が重なる場所でつながる。|u=0:\ z_1=0\qquad u=1:\ z_2=0
+456|無限遠の点も含めた滑らかな平面五次曲線。その種数は６だ。|g=(5-1)(5-2)/2=6
+464|切る平面を動かすと、別の切り口が現れる。|z_3=\lambda z_1,\qquad z_4=\mu z_2
+474|どの切り口でも、座標を定数倍すれば元の五次曲線に戻る。|(1+\lambda^5)z_1^5+(1+\mu^5)z_2^5=1
+485|見えているのは切り口の射影だ。重なり方は視点によって変わる。|\dim_{\mathbf{R}}Q=6,\qquad \dim_{\mathbf{R}}(Q\cap\mathbf{CP}^2)=2
+493|方程式が定める形を描いた。リッチ平坦計量の計算は別に必要になる。|K_Q\simeq\mathcal{O}_Q(5-5)\simeq\mathcal{O}_Q
+500|超弦の世界面にはフェルミオンもある。ここで描くのは、その展開に使う波だ。|\psi(u)=\sum_r\psi_r e^{-iru},\qquad u=\tau+\sigma
+510|一周で元に戻るＲ部門と、符号が逆になるＮＳ部門。|e^{-2\pi ir}=+1\ (r\in\mathbf{Z}),\qquad e^{-2\pi ir}=-1\ (r\in\mathbf{Z}+1/2)
+520|Ｒ部門には零モードがある。横方向の８個がクリフォード代数を作る。|\{\psi_0^i,\psi_0^j\}=\delta^{ij},\qquad i,j=1,\ldots,8
+527|Ｒ基底状態の１６個の重みから、ＧＳＯ射影で一方のカイラリティを選ぶ。|s_i=\pm\frac{1}{2},\qquad \prod_{i=1}^4(2s_i)=+1
+536|左はＮＳの質量ゼロのベクトル、右はＲのスピノル。重みはどちらも８個だ。|\mathbf{8}_v:\ \{\pm e_i\}_{i=1}^4\qquad \mathbf{8}_s:\ \{(s_1,s_2,s_3,s_4)\}_{+}
+543|この二つの表現が、超対称性で結びつく。|\mathrm{NS}:\ \psi^i_{-1/2}|0;k\rangle\qquad \mathrm{R}:\ |s;k\rangle
+550|左右の質量ゼロのＮＳ状態を合わせると、閉弦の偏極は８行８列になる。|E_{ij}\,\psi^i_{-1/2}\widetilde{\psi}^{j}_{-1/2}|0;k\rangle
+558|対称で跡がゼロの部分、反対称な部分、跡の部分に分ける。|\mathbf{8}_v\otimes\mathbf{8}_v=\mathbf{35}_v\oplus\mathbf{28}\oplus\mathbf{1}
+564|左の独立な３５成分が、十次元の質量ゼロの重力子の偏極にあたる。|h_{ij}=\frac{E_{ij}+E_{ji}}{2}-\frac{\delta_{ij}}{8}\,\mathrm{tr}\,E
+570|もう一度、古典的な閉弦へ。光の帯は、異なる時刻の弦を重ねたものだ。|\mathbf{X}(\tau,\sigma)=\mathbf{L}(\tau+\sigma)+\mathbf{R}(\tau-\sigma)
+580|この輪郭だけから、重力子の３５通りの偏極を読み取ることはできない。|(\partial_\tau X+\partial_\sigma X)^2=(\partial_\tau X-\partial_\sigma X)^2=0
