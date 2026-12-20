@@ -1,0 +1,62 @@
+<main class="calculator">
+  <section class="intro">
+    <h1>Hebrew Gematria Calculator</h1>
+    <p>Look up an English or Hebrew word, or enter a number to find matching words.</p>
+  </section>
+  <section aria-label="Search" id="search">
+    <form id="form" role="search" action="./" autocomplete="off">
+      <div class="input">
+        <label for="q" aria-label="Search"><i data-icon="search"></i></label>
+        <input id="q" dir="auto" aria-label="English word, Hebrew text, or number" value="love" placeholder="Enter a word or number" maxlength="160" spellcheck="false" autocapitalize="none" role="combobox" aria-autocomplete="list" aria-controls="suggest" aria-expanded="false">
+        <button type="button" id="clear" class="icon" aria-label="Clear search" title="Clear search"><i data-icon="close"></i></button>
+        <button type="button" id="key" class="icon" aria-label="Hebrew keyboard" title="Hebrew keyboard" aria-expanded="false" aria-controls="keyboard"><i data-icon="keyboard"></i></button>
+      </div>
+      <div class="method">
+        <select id="method" aria-label="Gematria method">
+          <option value="standard">Standard</option><option value="gadol">Large</option><option value="ordinal">Ordinal</option><option value="katan">Reduced</option><option value="atbash">Atbash</option><option value="milui">Milui</option>
+        </select><i data-icon="down"></i>
+      </div>
+      <button class="primary">Calculate</button>
+    </form>
+    <div id="suggest" hidden role="listbox"></div>
+    <div id="keyboard" hidden></div>
+    <div class="examples"><span>Try</span><a href="#q=peace">Peace</a><a href="#q=wisdom">Wisdom</a><a href="#q=life">Life</a><a href="#q=שלום" dir="rtl" lang="he">שלום</a><a href="#q=18">18</a></div>
+  </section>
+  <p id="announce" role="status" class="sr"></p>
+  <noscript><p>Enable JavaScript to search the dictionary. The examples and <a href="chart.html">letter chart</a> also work offline without JavaScript.</p></noscript>
+  <div id="output">
+    <section class="answer">
+      <div class="chosen"><b lang="he" dir="rtl">אהבה</b><span>Ahava · Love</span></div>
+      <div class="formula">1 + 5 + 2 + 5</div><div class="total"><strong>13</strong>Gematria value</div>
+    </section>
+  </div>
+  <section id="matches" hidden>
+    <div class="sectionbar">
+      <h2 id="heading">Matching words</h2>
+      <button id="rank" class="outline" aria-expanded="false" aria-controls="settings"><i data-icon="sliders"></i>Ranking</button>
+    </div>
+    <div id="settings" hidden>
+      <div class="sectionbar"><h3>Ranking weights</h3><button id="reset">Reset</button></div>
+      <div id="sliders"></div>
+      <div class="controls"><label>Dictionary <select id="scope"><option value="all">All sources</option><option value="modern">Wiktionary</option><option value="bible">Biblical Hebrew</option></select></label>
+      <label><input id="names" type="checkbox" checked> Include names</label>
+      <a href="guide.html#ranking">How scores work</a></div>
+    </div>
+    <div class="tableWrap">
+      <div class="cols labels"><span>Hebrew</span><span>Transliteration</span><span>English meaning</span><button id="sort" title="Reverse score order" aria-label="Scores highest first. Reverse order">Score <i data-icon="order"></i></button></div>
+      <div id="rows"></div>
+    </div>
+    <button id="more" class="outline" hidden>Show more</button>
+  </section>
+  <section class="learn">
+    <h2>How to calculate Hebrew gematria</h2>
+    <p>Gematria assigns a number to each Hebrew letter. For example, the Hebrew word for love, <bdi lang="he" dir="rtl">אהבה</bdi> (ahava), adds up to 13. Reading from right to left, Aleph is 1, He is 5, Bet is 2, and He is 5. The word for one, <bdi lang="he" dir="rtl">אחד</bdi> (echad), gives the same total with 1 + 8 + 4.</p>
+    <p>English searches look up Hebrew spellings first. Select a different translation to see how the value changes, or enter Hebrew directly. To search in reverse, enter a number such as <a href="#q=376">376</a>. Open any match to check its letters and sources.</p>
+    <h3>Explore common Hebrew words</h3>
+    <div class="linklist">%%LINKS%%</div>
+  </section>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div class="sectionbar"><h2 id="dialogTitle"></h2><button class="icon" id="dismiss" aria-label="Close"><i data-icon="close"></i></button></div><div id="panel"></div></dialog>
+<script src="assets/engine.js" defer></script>
+<script src="assets/words.js" defer></script>
+<script src="assets/app.js" defer></script>
