@@ -5,13 +5,13 @@
 メール mail.html
 
 [人生テキスト]
-オリジナル箴言集 https://sugishun-tech.github.io/proverbs/
-ハッカーになるには https://sugishun-tech.github.io/hacker/
-Separate the dots https://sugishun-tech.github.io/separate_the_dots/
-ヒトボネヌート https://sugishun-tech.github.io/cosplay/
+オリジナル箴言集 https://sugishun-tech.github.io/texts/proverbs/
+ハッカーになるには https://sugishun-tech.github.io/texts/hacker/
+Separate the dots https://sugishun-tech.github.io/texts/separate_the_dots/
+ヒトボネヌート https://sugishun-tech.github.io/texts/nazo/
 水底綾織記 https://sugishun-tech.github.io/minasoko/
-だから自由だ https://sugishun-tech.github.io/cosplay/index2.html
-自由の代償 https://sugishun-tech.github.io/cosplay/index3.html
+だから自由だ https://sugishun-tech.github.io/texts/nazo/index2.html
+自由の代償 https://sugishun-tech.github.io/texts/nazo/index3.html
 
 [謎テキスト]
 数学教科書 https://sugishun-tech.github.io/math/
