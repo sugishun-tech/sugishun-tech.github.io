@@ -1,0 +1,22 @@
+shell syntax OK
+ new Debian package, version 2.0.
+ size 29996 bytes: control archive=1156 bytes.
+      27 bytes,     1 lines      conffiles
+     316 bytes,     9 lines      control
+    1000 bytes,    29 lines   *  postinst             #!/bin/sh
+     718 bytes,    17 lines   *  postrm               #!/bin/sh
+     124 bytes,     5 lines   *  prerm                #!/bin/sh
+ Package: sumiwatch
+ Version: 1.0.0
+ Architecture: all
+ Section: admin
+ Priority: optional
+ Maintainer: Sumiwatch local package <root@localhost>
+ Depends: python3 (>= 3.11), systemd, adduser
+ Description: local process, file integrity and socket anomaly monitor
+  Bounded offline host monitoring with no enforcement actions.
+deb contents OK
+staged unit verify OK
+1.0.0
+OK schema 1
+isolated staged CLI (import location substituted) OK

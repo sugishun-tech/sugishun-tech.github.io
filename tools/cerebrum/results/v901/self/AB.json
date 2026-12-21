@@ -1,0 +1,137 @@
+{
+  "settings": {
+    "engine": "build/lab/AB",
+    "baseline": "build/lab/HEAD",
+    "arg_a": [],
+    "set_a": [],
+    "arg_b": [],
+    "set_b": [],
+    "games": 48,
+    "threads": 1,
+    "hash": 16,
+    "jobs": 1,
+    "cpus": [
+      5,
+      6
+    ],
+    "nodes": null,
+    "tc": "1+0.01",
+    "time_ratio": 1.0,
+    "max_plies": 512,
+    "suite": "v3",
+    "pairs_unique": true,
+    "seed": 901323,
+    "out": "results/v901/self/AB",
+    "sprt": null,
+    "force": false
+  },
+  "chess_version": "2.0.0",
+  "sha256_a": "73aacdadd5487c5251d08311235ff6b45912a347e95e4d3be02055bbe314ffdc",
+  "sha256_b": "d1823ee239be9ee5205ca1427883dcf456d6a837999022ae593defe5319ee4dc",
+  "sha256_openings": "ffa41f6208e3a4c2d299e7fe2c19ec77b6ae11d595bebdc0b2e48ec82e57736d",
+  "opening_count": 128,
+  "sampling": "fixed without replacement",
+  "sha256_driver": "5356dd2993f8a01b4c0f5cb02f03d44c66ea483ce6412a9e1306d36b82bc781a",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "load_start": [
+    6.71240234375,
+    4.8212890625,
+    3.04150390625
+  ],
+  "pairs": 24,
+  "pentanomial": [
+    5,
+    2,
+    11,
+    2,
+    4
+  ],
+  "score": 0.4791666666666667,
+  "elo": -14.484869061777864,
+  "score_ci95": [
+    0.226050487157599,
+    0.7400750751832882
+  ],
+  "elo_ci95": [
+    -213.80287356069084,
+    181.77114037127083
+  ],
+  "pair_variance": 0.10824275362318839,
+  "wins": 18,
+  "draws": 10,
+  "losses": 20,
+  "terminations": {
+    "checkmate": 37,
+    "threefold_repetition": 9,
+    "time forfeit": 1,
+    "insufficient_material": 1
+  },
+  "engines": {
+    "A": {
+      "moves": 2726,
+      "infos": 2719,
+      "ms": 59400.82381592765,
+      "depth": 12922,
+      "nps": 2412464345,
+      "nodes": 39608005,
+      "faults": 1,
+      "timeouts": 1,
+      "failures": 0,
+      "illegal": 0,
+      "name": "cerebrum 0.9.0",
+      "uci_sent": {
+        "Hash": "16",
+        "MultiPV": "1",
+        "Threads": "1"
+      },
+      "active": [],
+      "network": null,
+      "mean_depth": 4.7524825303420375,
+      "mean_nps": 887261.6200809121,
+      "mean_ms": 21.79047095228454
+    },
+    "B": {
+      "moves": 2725,
+      "infos": 2719,
+      "ms": 58994.944650990874,
+      "depth": 11832,
+      "nps": 2752219288,
+      "nodes": 47891466,
+      "faults": 0,
+      "timeouts": 0,
+      "failures": 0,
+      "illegal": 0,
+      "name": "cerebrum 0.9.0",
+      "uci_sent": {
+        "Hash": "16",
+        "MultiPV": "1",
+        "Threads": "1"
+      },
+      "active": [],
+      "network": null,
+      "mean_depth": 4.351599852887091,
+      "mean_nps": 1012217.4652445752,
+      "mean_ms": 21.649520972840687
+    }
+  },
+  "distinct_openings": 24,
+  "finished": true,
+  "wall_seconds": 134.52198232699993,
+  "sha256_pgn": "3e0fe7de6cdb93446ff514a0c69e59dbee7ec8b33bd81d5427692b92f78f6d0c",
+  "sha256_csv": "4a3e54ef23bf91bbb8c97486e8e4b82227118c4f75d90d6c3846c22a93707665",
+  "load_end": [
+    7.65234375,
+    5.7490234375,
+    3.62255859375
+  ]
+}

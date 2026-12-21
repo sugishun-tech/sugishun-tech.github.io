@@ -1,0 +1,65 @@
+{
+  "date": "2026-12-20",
+  "remote": "https://github.com/sugishun-tech/cerebrum.git",
+  "branch": "main",
+  "base": "e62957ffad5c98cc28d0feced4eea7fa7723a0b9",
+  "base_version": "0.9.0",
+  "candidate_version": "0.9.1",
+  "source_ledger": "1bc028e015ecfe3b879bb6d0430ddfb24c2b0e3281406d1ba33d914e4263fd93",
+  "host": {
+    "os": "Debian GNU/Linux 13 (trixie)",
+    "python": "3.12.16",
+    "kernel": "6.18.64",
+    "gcc": "g++ (Debian 14.2.0-19) 14.2.0",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "affinity": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "ram_bytes": 10451402752,
+    "guaranteed_physical_isolation": false
+  },
+  "addresses_mib_per_competitor": 2048,
+  "release_engine_data": null,
+  "reference_sha256": {
+    "sf19.tar.gz": "9defc0d4e55d49c65a6d042f3e571a39fcea499ade6dbe741b53b8c65e03611f",
+    "stockfish-linux-x86-64-universal": "0f83d24cc46d2c66c60f16001af5444873bc112b7d028594513426894c12da19",
+    "nn-1a298aa575a0.nnue": "1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2"
+  },
+  "reference_tag": "sf_19",
+  "reference_isa": "x86-64-avx512icl",
+  "builds_sha256": {
+    "HEAD": "d1823ee239be9ee5205ca1427883dcf456d6a837999022ae593defe5319ee4dc",
+    "base-portable": "023ca285ceb3b02cc4798aeb68d9de16b5ddcd8036e803b9f46597d848180fad",
+    "A": "50f73c4bf409b0d955b6b35399466a6973a088ebfb432a54955f98c219fcc902",
+    "B": "f830b5fd2222f40a95bc70e344534423fed52c2bb71f7fe045fd3883debdc296",
+    "AB": "73aacdadd5487c5251d08311235ff6b45912a347e95e4d3be02055bbe314ffdc",
+    "L": "2fa9f744af9108706a7686ca2fd4ffb43b27d20ad75e43155d01f83bf8135198",
+    "C": "d7587b77cb4cb71ceda7e2f1918f89a29aa5a6d042e7ba1291b8957140dbcda6",
+    "AC": "39b8fccab51a7082348d00fa35c5aa43901a9aa1d6216ae9aebb2570361538d0",
+    "fast": "9ee7490eab151a47e11968e6a761280ef032948180782e1345343677c048150b",
+    "fast-portable": "675865177620e34fc5651798c52cc8edb6adef003d83f80e5dc6e66d685d587c",
+    "final": "1a8dae845e0628821c528127a6bffe391c48eacb422b1b009b7bb00609856d65",
+    "portable": "076cdc378707cc7cc87c1e8867dbecc9dbf13639f40a214a37186fbcc279daf0"
+  },
+  "L_coefficients_sha256": "6d9519cab0686db4bd4179ec829d1e89e449976ac2d0096937cd5f3a9599dac0",
+  "drivers_sha256": [
+    "97e538d3491344d2ec51998075ef5e4097742c6d51fb10006ed9c5e4bf4e22eb",
+    "5356dd2993f8a01b4c0f5cb02f03d44c66ea483ce6412a9e1306d36b82bc781a"
+  ],
+  "verification_sha256": {
+    "measure": "2e0c0a38db76f303fc68397f4324c932e650b90468dd41706329e30cd14d099d",
+    "confirm": "02d3bd6b0d129f1b6aed7af3dab9195669d509e24c043d1a3b17b221dbad7525",
+    "check_matches": "2ae587c389413f789c8d4abae5afc48908e8a21601ae05c2ec438fd84bd1a629",
+    "replay901": "527fba696619fab8b275d44e14cf823e96c3c5033ac96b8312f668a9d7e1c9d4",
+    "compare_work": "43e097d95d93639a22f8a99832b44ea5a3709114616dd4996cbd8487833e0b84",
+    "screen901": "e4b7d80264c2911c7970939a557e4f08171c9482e5b1763c4b502e7cbc678c79"
+  }
+}

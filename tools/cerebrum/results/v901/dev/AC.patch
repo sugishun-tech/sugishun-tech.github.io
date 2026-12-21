@@ -1,0 +1,65 @@
+--- a/engine/board.cpp
++++ b/engine/board.cpp
+@@ -165,0 +166,8 @@
++}
++
++// Analysis-only virtual pass. Start a separate reversible path.
++void Board::pass_for_search() {
++    key ^= ep_key() ^ keys().turn;
++    ep = -1;
++    halfmove = 0;
++    side ^= 1;
+--- a/engine/board.hpp
++++ b/engine/board.hpp
+@@ -53,0 +54 @@
++    void pass_for_search();
+--- a/engine/search.cpp
++++ b/engine/search.cpp
+@@ -80,0 +81,22 @@
++    // Can the opponent overturn the static edge with a free move?
++    // This is a heuristic, so do not pass in check, at root, near a
++    // draw claim, in light endings or when the window tests mate.
++    if (ply && depth >= 3 && !testing_pass && !checked && beta == alpha + 1
++        && std::abs(beta) < 20000 && reps == 1 && b.halfmove < 70) {
++        const auto& p = b.pieces[b.side];
++        auto heavy = p[ROOK] | p[QUEEN];
++        if (heavy && std::popcount(heavy | p[KNIGHT] | p[BISHOP]) >= 2
++            && evaluate(b) >= beta) {
++            Board next = b;
++            next.pass_for_search();
++            keys.push_back(next.key);
++            testing_pass = true;
++            int response = -visit(next, ply+1, depth-3-depth/5, -beta, 1-beta,
++                                  append(0, next.key));
++            testing_pass = false;
++            keys.pop_back();
++            if (aborted) return 0;
++            // Never propagate a mate score or a virtual move into the PV.
++            if (response >= beta) return beta;
++        }
++    }
+@@ -148 +170,12 @@
+-            score = -visit(child, ply+1, next_depth, -alpha-1, -alpha, branch);
++            // Probe late quiets cheaply. Never reduce at root, in check,
++            // on check, on a promotion, on a capture or near a move claim.
++            int saved = 0;
++            if (ply && depth >= 3 && i >= 3 && !checked && !b.capture(m)
++                && !m.promo() && killer[ply] != m && !child.check()
++                && b.halfmove < 98 && !can_claim) {
++                saved = 1 + (depth >= 5 && i >= 10);
++                ++stats.reduced;
++            }
++            score = -visit(child, ply+1, next_depth-saved, -alpha-1, -alpha, branch);
++            if (!aborted && saved && score > alpha)
++                score = -visit(child, ply+1, next_depth, -alpha-1, -alpha, branch);
+@@ -167 +200 @@
+-            if (depth > 0 && !b.capture(m) && !m.promo()) {
++            if (!testing_pass && depth > 0 && !b.capture(m) && !m.promo()) {
+@@ -175 +208 @@
+-    if (depth > 0 && chosen.raw && (ply || !limit.restrict_moves)) {
++    if (!testing_pass && depth > 0 && chosen.raw && (ply || !limit.restrict_moves)) {
+--- a/engine/search.hpp
++++ b/engine/search.hpp
+@@ -58 +58 @@
+-    bool aborted = false;
++    bool aborted = false, testing_pass = false;

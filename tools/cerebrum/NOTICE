@@ -1,0 +1,129 @@
+Cerebrum 0.9.1, 2026-12-20
+Copyright (C) 2026 The Cerebrum contributors.
+The new independent engine and learning code use GNU GPL version 3
+(see LICENSE). The engine uses the standard C++ runtime only. Its
+sources, inputs and limits are described in docs/origin.md. Distribute
+the matching source archive alongside binaries. Kifu Chess, the bundled
+python-chess package and artwork retain their licenses in gui/NOTICE
+and gui/LICENSE. Optional external opponents are supplied separately.
+
+Historical attribution follows verbatim. It describes earlier releases,
+their contributors and preserved evidence. The old engine, its methods of
+loading weights and its build configuration were retired in 0.9.0. Paths
+in these records refer to their original revisions. AUTHORS preserves
+upstream credits for those historical versions.
+
+Cerebrum 0.8.2, 2026-12-20. Distributed under GNU GPL version 3 (LICENSE).
+This is an independent modified engine. It is not an official Stockfish release.
+All copyright notices and permissions of upstream authors are retained.
+
+Base C port: Cfish by Ronald de Man (syzygy1) and contributors
+https://github.com/syzygy1/Cfish/tree/d77dd434f99c265f20efd1b55c5c99abdb0bb583
+Source archive SHA256 52b8e8075de3f40d5629e674e5d962f9df837119c9d766184fe030ed67a703ee
+Original README archived as docs/CFISH.md, superseded for building this version.
+Cfish is based on Stockfish and Glaurung. See source file headers.
+
+Additional code and data: Stockfish 19 by the Stockfish developers (AUTHORS)
+https://github.com/official-stockfish/Stockfish/tree/edb0d9db6731067ec50ce619ff372b463bc4dd5d
+Source archive SHA256 519b653d0d1ffb96531d982ccbe5c6a19425e8388e0e3c2f70f34b424ab32d76
+Official neural network nn-1a298aa575a0.nnue exported unmodified from
+stockfish-linux-x86-64-universal in the official sf_19 release.
+https://github.com/official-stockfish/Stockfish/releases/tag/sf_19
+https://github.com/official-stockfish/networks
+Network SHA256 is recorded in network.sha256.
+Stockfish uses neural networks trained on data provided by the Leela Chess Zero
+project (https://storage.lczero.org/files/training_data), made available under
+the Open Database License (https://opendatacommons.org/licenses/odbl/odbl-10.txt).
+See docs/Stockfish-upstream.md for upstream notices and acknowledgments.
+
+Cerebrum modifications (2026-12-16): C17 port of SF19 inference, feature
+extraction, SIMD and cached updates, protocol, option handling, benchmark,
+position handling, threading, transposition table, search heuristics, build
+system, experimental parameters, testing, paired matches, tuning and documentation.
+Portions derived from Stockfish sf_19 are Copyright (C) 2004-2026 The Stockfish
+developers. Upstream licenses including the embedded incbin.h notice apply.
+Release binaries use the portable Makefile target on Debian 13 x86-64.
+The Cfish tree includes Polyglot support from BrainFish, Copyright
+(C) 2016-2017 Thomas Zipproth (src/polybook.c and src/polybook.h), and
+PolyGlot random keys. The unrestricted Syzygy probing code in src/tbprobe.c
+is Copyright (c) 2013-2018 Ronald de Man. Dale Weiler wrote src/incbin.h,
+carried over from Cfish. The incbin project uses the Unlicense:
+https://github.com/graphitemaster/incbin/blob/22061f51fe9f2f35f061f85c2b217b55dd75310d/UNLICENSE
+
+
+Cerebrum 0.2.0 changes (2026-12-17): incremental threat and PSQ features,
+king-pair snapshot cache, vectorized accumulators and network heads, partial
+move sorting adapted from Stockfish 19, selective search and reductions,
+transposition-table replacement, clock management, 12 tunable parameters,
+test suites and paired match tools. See docs/results.md.
+Kifu Chess 1.0.0, included in gui/, has its own notices in gui/NOTICE.
+
+Cerebrum 0.4.0 changes (2026-12-17): UCI validation and rollback,
+Chess960 and draw fixes, legal move generation, transposition table
+snapshots, worker management, C implementations of sparse AVX2/VNNI
+inference and recent-ancestor reuse, residual correction, move ordering,
+selective search and time allocation. Threat ordering and aspects of
+search draw on Stockfish sf_19 (movepick.cpp and search.cpp). New
+three-piece retrograde generator, tests and match verification tools.
+The build derives KQvK and KRvK tables from the rules; no external
+tablebase files are redistributed. See docs/results-v4.md.
+
+Cerebrum 0.5.0 changes (2026-12-17) relative to sugishun-tech/cerebrum
+commit 7e5f491242ddf0f83e273e7aa92ae277fa5855b9 include UCI and time controls,
+book handling, move parsing and staging, exchange evaluation, selective
+search, protected contact checks, NNUE loading, and a rule-50-aware
+three-man pawn ending generator. Diagnostics, game records and test
+tools are described in docs/results-v5.md. No NNUE weights or Syzygy
+files are included in the source archive.
+
+Cerebrum 0.6.0 changes (2026-12-17) relative to sugishun-tech/cerebrum
+commit 03d7c02ced05659e5c521d4b686d70467492aa27:
+Copyright (C) 2026 The Cerebrum contributors. Distributed under the
+GNU GPL v3 (see LICENSE). Source files retain their upstream notices and
+applicable licenses, including GPL-3.0-or-later where indicated.
+The modified Cfish and Stockfish-derived code includes changes to FEN
+validation, null moves, castling checks, exchange evaluation, Syzygy
+probing, move ordering, quiescence search, aspiration windows, mate
+searches, time allocation and 64-bit node budgets. The C implementation
+of Stockfish 19 NNUE adds grouped weight decoding and changes SIMD
+accumulator updates and cache selection. The evaluation weights are
+unchanged. Other changes cover profile-guided builds, tests, paired
+opening sets and Kifu Chess game import, history and engine control.
+See gui/NOTICE for the board and bundled Python code. Stockfish 19
+was used externally to generate and filter openings and to play and
+analyze games. The source archive contains no external engine binary,
+NNUE weights or Syzygy files. See CHANGELOG.md and docs/results-v6.md.
+
+Cerebrum 0.7.0 changes (2026-12-17) relative to sugishun-tech/cerebrum
+a5bff8a8d46427a32980a3876cd786c689d8e475 include root mate detection,
+Syzygy draw handling, UCI replay caching, score reporting, node clock
+accounting, and an optional read-only layout for embedded NNUE weights.
+Kifu Chess updates PGN import and export. The distribution includes new
+paired trials, diagnostic tools and tests. The experimental history decay
+in results/v7/dev/experiments.patch was inspired by Stockfish 19 search.
+Recorded trials use Stockfish 19 as a separate executable. No network
+weights, Syzygy tables or engine binaries are bundled in the source ZIP.
+See CHANGELOG.md and docs/results-v7.md.
+
+Cerebrum 0.8.0 changes (2026-12-17) relative to sugishun-tech/cerebrum
+4651fa3b5cf5886b57566531c11277cd17af1dbe:
+Copyright (C) 2026 The Cerebrum contributors. The engine changes cover
+root draws by repetition, clock handling, Polyglot keys, perft leaf counts,
+and an AVX-512 VBMI2 decoder for signed 16-bit network weights. Kifu Chess
+updates PGN handling, history navigation and UCI reporting. Stockfish 19
+was used externally for games and analysis. Experimental search changes
+are separate patches in results/v8/dev. The source archive contains no
+engine binaries, Syzygy tables or network weights. See docs/results-v8.md.
+
+Cerebrum 0.8.1 changes (2026-12-20) relative to sugishun-tech/cerebrum
+ba91cd1c39eabc228b8aeec756c704b9b3fb9107:
+Copyright (C) 2026 The Cerebrum contributors. See CHANGELOG.md for
+the engine, testing and packaging changes. The network remains unchanged.
+The corresponding source archive on each new binary release contains
+the modified sources, build scripts and verified embedded weights.
+Cerebrum 0.8.2 changes (2026-12-20) relative to sugishun-tech/cerebrum
+6ed548caffab5e99aab88d25f1c53231e5508bb9:
+The Debian workflow handles checkout ownership and verifies the source
+commit before building. Engine behavior and network weights are unchanged.
+https://github.com/sugishun-tech/cerebrum/releases/tag/0.8.2
+See docs/distribution.md for rebuild and redistribution instructions.

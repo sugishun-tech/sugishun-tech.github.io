@@ -1,0 +1,14 @@
+--- a/engine/search.cpp
++++ b/engine/search.cpp
+@@ -143,0 +144,3 @@
++        // A single checking extension in the last layer of a forcing line.
++        if (depth == 1 && !checked && child.check() && ply < stats.depth + 2)
++            ++next_depth;
+@@ -148 +151,6 @@
+-            score = -visit(child, ply+1, next_depth, -alpha-1, -alpha, branch);
++            bool reduce = ply && i >= 4 && depth >= 3 && !checked && !b.capture(m)
++                       && !m.promo() && !child.check() && killer[ply] != m;
++            stats.reduced += reduce;
++            score = -visit(child, ply+1, next_depth-reduce, -alpha-1, -alpha, branch);
++            if (!aborted && reduce && score > alpha)
++                score = -visit(child, ply+1, next_depth, -alpha-1, -alpha, branch);

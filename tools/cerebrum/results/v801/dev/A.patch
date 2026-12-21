@@ -1,0 +1,65 @@
+--- a/src/search.c
++++ b/src/search.c
+@@ -632,7 +632,10 @@
+       // high/low, re-search with a bigger window until we're not failing
+       // high/low anymore.
+       pos->failedHighCnt = 0;
++      rm->retry = 0;
+       while (true) {
++        rm->challenger = 0;
++        rm->scout = -VALUE_INFINITE;
+         Depth adjustedDepth = max(1, pos->rootDepth - pos->failedHighCnt - searchAgainCounter);
+         bestValue = search_PV(pos, ss, alpha, beta, adjustedDepth);
+
+@@ -664,7 +667,12 @@
+
+         // In case of failing low/high increase aspiration window and
+         // re-search, otherwise exit the loop.
++        rm->retry = 0;
+         if (bestValue <= alpha) {
++          // A scout bound cannot replace the PV. Give the strongest
++          // competing bound a full-depth second slot on the retry.
++          if (multiPV == 1 && adjustedDepth >= 5 && rm->scout > rm->move[0].score)
++            rm->retry = rm->challenger;
+           // The previous alpha already failed. Revisit alternatives
+           // before spending another wide search on the same move.
+           beta = alpha;
+@@ -1303,7 +1311,15 @@
+   // Step 12. Loop through moves
+   // Loop through all pseudo-legal moves until no moves remain or a beta
+   // cutoff occurs
+-  while ((move = next_move(pos, moveCountPruning))) {
++  Move retry = rootNode ? pos->rootMoves->retry : 0;
++  for (;;) {
++    if (retry && moveCount == 1)
++      move = retry;
++    else {
++      move = next_move(pos, moveCountPruning);
++      if (!move) break;
++      if (move == retry) continue;
++    }
+     assert(move_is_ok(move));
+
+     if (move == excludedMove)
+@@ -1614,6 +1630,10 @@
+         }
+
+       rm->effort += load_rlx(pos->nodes) - before;
++      if (moveCount > 1 && value > pos->rootMoves->scout) {
++        pos->rootMoves->scout = value;
++        pos->rootMoves->challenger = move;
++      }
+       // PV move or new best move ?
+       if (moveCount == 1 || value > alpha) {
+         rm->score = value;
+--- a/src/search.h
++++ b/src/search.h
+@@ -47,6 +47,8 @@
+ typedef struct RootMove RootMove;
+
+ struct RootMoves {
++  Move retry, challenger;
++  Value scout;
+   int size;
+   RootMove move[MAX_MOVES];
+ };

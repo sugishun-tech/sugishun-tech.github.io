@@ -1,0 +1,27 @@
+--- a/engine/search.cpp
++++ b/engine/search.cpp
+@@ -97,0 +98,2 @@
++    // Last quiet refutation of a move, local to the current search.
++    Move reply = ply ? replies[previous[ply].from()][previous[ply].to()] : Move{};
+@@ -127,0 +130,11 @@
++        if (m != preferred) {
++            if (noisy && !m.promo()) {
++                // A conservative proxy for an unfavorable exchange.
++                // The destination can still be defended by a pinned piece.
++                constexpr int value[] = {1,3,3,5,9,0,1};
++                if (value[b.type(m.from())] > value[b.type(m.to())]
++                    && b.attacked(m.to(),b.side ^ 1))
++                    rank -= 60000;
++                if (ply && previous[ply].to() == m.to()) rank += 32;
++            } else if (!noisy && m == reply) rank += 33000;
++        }
+@@ -140,0 +154 @@
++        previous[ply+1] = m;
+@@ -168,0 +183 @@
++                if (ply) replies[previous[ply].from()][previous[ply].to()] = m;
+@@ -192,0 +208 @@
++    for (auto& row : replies) std::fill_n(row, 64, Move{});
+--- a/engine/search.hpp
++++ b/engine/search.hpp
+@@ -51,0 +52 @@
++    Move replies[64][64]{}, previous[horizon+1]{};

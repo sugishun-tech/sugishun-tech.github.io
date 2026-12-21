@@ -1,0 +1,52 @@
+base endpoints grouped by result, A color, final phase, last A search clock
+D B late low 7
+D B late normal 10
+D B middle normal 1
+D W late low 6
+D W late normal 14
+D W middle normal 2
+L B late low 5
+L W late low 1
+W B late low 1
+W W late low 1
+reviewed loser decisions grouped by result, A color, phase, mover clock
+L B early normal 1
+L B middle normal 4
+W W late low 1
+draw flags by game, A color, phase, ply, ms, move, advantage, reply
+31 B middle 60 989 Rxd4 127 21
+34 B late 88 395 Rh8 75 49
+release endpoints grouped by result, A color, final phase, last A search clock
+D B late low 9
+D B late normal 14
+D B middle normal 2
+D W late low 8
+D W late normal 12
+D W middle normal 1
+L B late low 6
+L B middle normal 1
+L W late low 4
+W W late low 5
+W W late normal 2
+reviewed loser decisions grouped by result, A color, phase, mover clock
+L B early normal 2
+L B late low 1
+L B middle normal 4
+L W late low 1
+L W middle normal 1
+W W late low 2
+W W middle normal 2
+draw flags by game, A color, phase, ply, ms, move, advantage, reply
+1 W early 23 1786 Bg2 50 21
+4 W middle 57 1230 Rec1 37 -50
+6 W early 25 1567 axb5 52 -19
+rapid-0 endpoints grouped by result, A color, final phase, last A search clock
+D B late normal 1
+D W late normal 1
+reviewed loser decisions grouped by result, A color, phase, mover clock
+draw flags by game, A color, phase, ply, ms, move, advantage, reply
+rapid-1 endpoints grouped by result, A color, final phase, last A search clock
+D B late low 1
+D W late normal 1
+reviewed loser decisions grouped by result, A color, phase, mover clock
+draw flags by game, A color, phase, ply, ms, move, advantage, reply

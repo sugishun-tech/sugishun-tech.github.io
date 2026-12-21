@@ -1,0 +1,18 @@
+id name cerebrum 0.9.1
+id author Cerebrum contributors
+option name Hash type spin default 16 min 1 max 1024
+option name Threads type spin default 1 min 1 max 1
+option name MultiPV type spin default 1 min 1 max 1
+option name Clear Hash type button
+uciok
+readyok
+info depth 1 seldepth 1 score cp 42 time 0 nodes 26 nps 26000 pv b1c3
+info depth 2 seldepth 4 score cp 13 time 0 nodes 133 nps 133000 pv b1c3 b8c6
+info depth 3 seldepth 5 score cp 42 time 0 nodes 680 nps 680000 pv b1c3 b8c6 g1f3
+info depth 4 seldepth 6 score cp 13 time 1 nodes 2271 nps 2271000 pv b1c3 b8c6 g1f3 g8f6
+info depth 5 seldepth 9 score cp 20 time 10 nodes 14587 nps 1458700 pv b1c3 b8c6 g1f3 g8f6 d2d3
+info depth 5 seldepth 9 score cp 20 time 10 nodes 14587 nps 1458700 pv b1c3 b8c6 g1f3 g8f6 d2d3
+info string cutoffs 1939 hits 197 reduced 0 visited 14587
+bestmove b1c3
+Mapped files cerebrum-native, ld-linux-x86-64.so.2, libc.so.6, libgcc_s.so.1, libm.so.6, libstdc++.so.6.0.33
+Pipes 0, 1, 2

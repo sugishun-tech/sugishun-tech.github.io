@@ -1,0 +1,24 @@
+{
+  "name": "cerebrum 0.9.1",
+  "cpu": 7,
+  "sha256": "1a8dae845e0628821c528127a6bffe391c48eacb422b1b009b7bb00609856d65",
+  "sent": {
+    "Threads": "1",
+    "Hash": "256",
+    "MultiPV": "1"
+  },
+  "output": [
+    "id name cerebrum 0.9.1",
+    "id author Cerebrum contributors",
+    "option name Hash type spin default 16 min 1 max 1024",
+    "option name Threads type spin default 1 min 1 max 1",
+    "option name MultiPV type spin default 1 min 1 max 1",
+    "option name Clear Hash type button",
+    "uciok",
+    "readyok",
+    "info depth 1 seldepth 1 score cp 42 time 0 nodes 26 nps 26000 pv b1c3",
+    "info depth 1 seldepth 1 score cp 42 time 0 nodes 26 nps 26000 pv b1c3",
+    "info string cutoffs 0 hits 0 reduced 0 visited 26",
+    "bestmove b1c3"
+  ]
+}

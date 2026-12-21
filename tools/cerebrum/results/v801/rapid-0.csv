@@ -1,0 +1,3 @@
+seed,a_white,opening,result,score,fault,termination,plies,A_name,A_moves,A_depth,A_nps,A_nodes,A_ms,A_infos,B_name,B_moves,B_depth,B_nps,B_nodes,B_ms,B_infos
+80116,False,e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 d2d4 e5d4 f3d4 f8c5 d4c6 b7c6 d1f3 d7d6,1/2-1/2,0.5,,threefold_repetition,114,Cerebrum 0.8.1 64 BMI2,50,1247,18152419,25387534,71840.84340599747,50,Stockfish 19,50,1117,17332024,29368658,85501.10043899441,50
+80116,True,e2e4 e7e5 g1f3 b8c6 b1c3 g8f6 d2d4 e5d4 f3d4 f8c5 d4c6 b7c6 d1f3 d7d6,1/2-1/2,0.5,,threefold_repetition,88,Cerebrum 0.8.1 64 BMI2,37,957,14684049,20016704,48202.75743699858,37,Stockfish 19,37,1199,17668102,37001966,78426.27408500176,37

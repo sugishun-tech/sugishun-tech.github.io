@@ -1,0 +1,5 @@
+# Match manifests hash the exact csv.writer CRLF and PGN game separators.
+results/v9/**/*.csv -text whitespace=cr-at-eol
+results/v9/**/*.pgn -text whitespace=-blank-at-eof
+results/v901/**/*.csv -text whitespace=cr-at-eol
+results/v901/**/*.pgn -text whitespace=-blank-at-eof

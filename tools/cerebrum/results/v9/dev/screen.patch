@@ -1,0 +1,36 @@
+--- a/engine/main.cpp
++++ b/engine/main.cpp
+@@ -127 +126,0 @@
+-        auto received = std::chrono::steady_clock::now();
+@@ -156 +155 @@
+-            if (name=="wtime" || name=="btime") clock_seen = true;
++            if (name=="wtime" || name=="btime" || name=="movetime") clock_seen = true;
+@@ -171,4 +169,0 @@
+-        if (l.restrict_moves && l.root_moves.empty()) {
+-            send("info string No legal searchmoves");
+-            return send("bestmove 0000");
+-        }
+@@ -181 +175,0 @@
+-            if (left < 500) l.milliseconds = l.milliseconds * left / 500;
+@@ -185,13 +179 @@
+-        // When barely any clock remains, avoid scheduling a new thread.
+-        // Keep a small deterministic cap even if the increment is large.
+-        bool emergency = !l.infinite && left>=0 && left<=150;
+-        if (emergency) {
+-            l.nodes = std::min<uint64_t>(l.nodes, 256);
+-            l.milliseconds = std::min<int64_t>(l.milliseconds, 1);
+-        }
+-        auto work = [this,l,received]() mutable {
+-            if (l.milliseconds >= 0) {
+-                auto setup = std::chrono::duration_cast<std::chrono::milliseconds>(
+-                    std::chrono::steady_clock::now()-received).count();
+-                l.milliseconds = std::max<int64_t>(0, l.milliseconds - setup);
+-            }
++        worker = std::thread([this,l]{
+@@ -200 +181,0 @@
+-            if (result.depth) info(result);
+@@ -205,3 +186 @@
+-        };
+-        if (emergency) work();
+-        else worker = std::thread(std::move(work));
++        });

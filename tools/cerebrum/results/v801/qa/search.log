@@ -1,0 +1,12 @@
+Cerebrum 0.8.1 64 BMI2: 19 UCI options
+OK exact single-thread node budgets in 20 searches
+OK capture underpromotion at the horizon and interrupted root depth
+OK defended contact check and smothered mate, both colors
+OK queen sacrifice, smothered mate and checking knight fork in both orientations
+OK 9 independent tactical decisions from wins and losses
+OK 12 mates within 8 nodes and root move restrictions
+OK pinned piece stalemates, mate on halfmove 100, KPK corner draws
+OK draw claims at the horizon, clock-specific TT entries and mate precedence
+OK 36 unique shortest KQvK moves and complete legal mating lines
+OK 3 MultiPV searches with legal continuations
+PASS

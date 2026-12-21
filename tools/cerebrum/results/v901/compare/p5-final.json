@@ -1,0 +1,146 @@
+{
+  "settings": {
+    "engine": "./cerebrum-native",
+    "baseline": "../opponent/stockfish-linux-x86-64-universal",
+    "arg_a": [],
+    "set_a": [],
+    "arg_b": [],
+    "set_b": [],
+    "games": 2,
+    "threads": 1,
+    "hash": 256,
+    "jobs": 1,
+    "cpus": [
+      1,
+      0
+    ],
+    "nodes": null,
+    "tc": "1+0.01",
+    "time_ratio": 1.0,
+    "max_plies": 512,
+    "suite": "results/v901/compare/p5.txt",
+    "pairs_unique": true,
+    "seed": 901527,
+    "out": "results/v901/compare/p5-final",
+    "sprt": null,
+    "force": false
+  },
+  "chess_version": "2.0.0",
+  "sha256_a": "1a8dae845e0628821c528127a6bffe391c48eacb422b1b009b7bb00609856d65",
+  "sha256_b": "0f83d24cc46d2c66c60f16001af5444873bc112b7d028594513426894c12da19",
+  "sha256_openings": "186ac0b47bfe9eff3e25c74481983d928034ad8c2c53beb2ee640d086d486e7e",
+  "opening_count": 1,
+  "sampling": "fixed without replacement",
+  "sha256_driver": "5356dd2993f8a01b4c0f5cb02f03d44c66ea483ce6412a9e1306d36b82bc781a",
+  "affinity": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "load_start": [
+    5.4931640625,
+    5.47021484375,
+    4.35986328125
+  ],
+  "pairs": 1,
+  "pentanomial": [
+    1,
+    0,
+    0,
+    0,
+    0
+  ],
+  "score": 0.0,
+  "elo": null,
+  "score_ci95": [
+    0.0,
+    0.9750000000000001
+  ],
+  "elo_ci95": [
+    null,
+    636.4258428106003
+  ],
+  "pair_variance": null,
+  "wins": 0,
+  "draws": 0,
+  "losses": 2,
+  "terminations": {
+    "checkmate": 2
+  },
+  "engines": {
+    "A": {
+      "moves": 80,
+      "infos": 80,
+      "ms": 1974.4168360030017,
+      "depth": 369,
+      "nps": 118401462,
+      "nodes": 2858020,
+      "faults": 0,
+      "timeouts": 0,
+      "failures": 0,
+      "illegal": 0,
+      "name": "cerebrum 0.9.1",
+      "uci_sent": {
+        "Hash": "256",
+        "MultiPV": "1",
+        "Threads": "1"
+      },
+      "active": [],
+      "network": null,
+      "mean_depth": 4.6125,
+      "mean_nps": 1480018.275,
+      "mean_ms": 24.68021045003752
+    },
+    "B": {
+      "moves": 81,
+      "infos": 81,
+      "ms": 2034.703379998973,
+      "depth": 917,
+      "nps": 30660332,
+      "nodes": 752968,
+      "faults": 0,
+      "timeouts": 0,
+      "failures": 0,
+      "illegal": 0,
+      "name": "Stockfish 19",
+      "uci_sent": {
+        "Hash": "256",
+        "MultiPV": "1",
+        "Ponder": "false",
+        "Skill Level": "20",
+        "SyzygyProbeLimit": "0",
+        "Threads": "1",
+        "UCI_LimitStrength": "false"
+      },
+      "active": [
+        "info string NNUE evaluation using nn-1a298aa575a0.nnue (109MiB, (86896, 1024, 32, 32, 1))",
+        "info string Using 1 thread"
+      ],
+      "embedded": {
+        "sha256": "0f83d24cc46d2c66c60f16001af5444873bc112b7d028594513426894c12da19",
+        "revision": "edb0d9db6731067ec50ce619ff372b463bc4dd5d",
+        "network": "nn-1a298aa575a0.nnue",
+        "sha256_network": "1a298aa575a085434d29027978dc36867fe9c5bcea9376654b7a8eba1e52dfc2"
+      },
+      "mean_depth": 11.320987654320987,
+      "mean_nps": 378522.6172839506,
+      "mean_ms": 25.119794814802137
+    }
+  },
+  "distinct_openings": 1,
+  "finished": true,
+  "wall_seconds": 6.2916682089999085,
+  "sha256_pgn": "ef08f7b6c480315b1d656867d0669d9bbaa1ad3437c511f436525f880324c516",
+  "sha256_csv": "8799ced5e020bac1f23f8763be5a076b60cfcc8c8d9c8679fbaff2e0ea1fed96",
+  "load_end": [
+    5.73193359375,
+    5.521484375,
+    4.388671875
+  ]
+}

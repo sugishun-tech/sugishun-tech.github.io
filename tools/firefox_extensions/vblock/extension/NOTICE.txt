@@ -1,0 +1,13 @@
+vBlock 1.77.5, an independent Firefox ESR fork of uBlock Origin
+Based on uBlock Origin 1.77.5.9 (1.77.5b9), https://github.com/gorhill/uBlock
+Copyright (C) 2014-present Raymond Hill and contributors.
+vBlock modifications, 2026-12-11, vBlock contributors.
+GNU GPL version 3 or later. See LICENSE.txt. Supplied without warranty.
+
+Changes include Firefox ESR packaging, new branding, English and Japanese
+UI, reduced dashboard, filter engine fixes, backup validation, local-only
+default filter loading, bundled Japanese lists and restricted networking.
+This project is independent of the original authors. No support or reporting
+service is provided. The upstream copyright notices in source files apply.
+Third-party libraries and lists retain their own licenses. See assets/NOTICE.txt
+and the notices included with each library.

@@ -1,0 +1,1 @@
+{"counts": {"ipv4_interfaces_partial": 14}, "status": {"collector": 6, "processes": 5, "sockets": 2, "files": 2069, "watches": 72, "sent": 131, "dropped": 0, "connector": false, "sock_diag": false, "inotify": true, "feeds": []}, "t": 1797298436.857083, "kind": "sensor", "utc": "2026-12-15T01:33:56Z", "written": 1797298436.8575644}

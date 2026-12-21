@@ -1,0 +1,29 @@
+#!/bin/sh
+set -eu
+[ "$1" = configure ] || exit 0
+state=/var/lib/sumiwatch
+if getent passwd sumiwatch >/dev/null; then
+    # Reuse only a previously provisioned local service identity.
+    test -f /etc/sumiwatch/.service-uid
+    uid=$(cat /etc/sumiwatch/.service-uid)
+    test "$uid" = "$(id -u sumiwatch)"
+    awk -F: -v id="$uid" '$1=="sumiwatch" && $3==id && $3>0 && $6=="/nonexistent" && $7=="/usr/sbin/nologin" {ok=1} END{exit !ok}' /etc/passwd
+else
+    test ! -e "$state"
+    test ! -L "$state"
+    adduser --system --group --home /nonexistent --no-create-home --shell /usr/sbin/nologin sumiwatch
+    id -u sumiwatch > /etc/sumiwatch/.service-uid
+fi
+test ! -L "$state"
+if [ -e "$state" ]; then
+    test -d "$state"
+    test "$(stat -c %u "$state")" = "$(id -u sumiwatch)"
+else
+    install -d -m 0700 -o sumiwatch -g sumiwatch "$state"
+fi
+chmod 0700 "$state"
+/usr/sbin/sumiwatch check
+if [ -d /run/systemd/system ]; then
+    systemctl daemon-reload
+    systemctl try-restart sumiwatch.service
+fi

@@ -1,0 +1,131 @@
+13.8
+dpkg	1.22.22
+fonts-dejavu-core	2.37-8
+gcc	4:14.2.0-1
+gcc-14	14.2.0-19
+libc6:amd64	2.41-12+deb13u6
+libc6-dev:amd64	2.41-12+deb13u6
+make	4.4.1-2
+python3	3.13.5-1
+python3-pyqt5	5.15.11+dfsg-2
+python3-pyqt5.qtsvg	5.15.11+dfsg-2
+stockfish	17-1
+PASS 13920 cached accumulators and scores against full recomputation
+OK long synthetic and real clocks, increments, carry-over and maximum time scaling
+PASS TT 3000000 probes and save attempts, 350820 snapshots checked
+python3 tests/board.py --corpus >build/move-validity.fen
+OK 157630 legal-move SEE comparisons via recursive recaptures
+OK 15 SEE thresholds, 100 TT predictions and 7305 move-picker partitions with quiet checks
+PASS 24 large LEB128 blocks including split pairs, tails and truncation
+PASS all 32 LEB128 offsets for pairs, triples and overflow
+PASS signed LEB128 int16 domain, truncation, overflow and all two-byte inputs
+python3 tests/check.py ./cerebrum
+OK perft: 36 python-chess divide comparisons (208144 leaf nodes), start/5, kiwipete/4
+OK tactics: rook mate, en passant mate, knight underpromotion mate, queen capture
+OK terminal & draw scores: mate, stalemate, 100/150 halfmoves, third occurrence
+OK nodestime depth, movetime and pinned-pawn stalemate
+OK Chess960: stationary king, swapping rook and king, black castle
+OK UCI: MultiPV, limits, searchmoves, 8 stop/ponder cycles, WDL tested
+PASS
+python3 tests/test_tune.py
+Ran 3 tests in 0.787s
+OK
+python3 tests/test_match.py
+Ran 5 tests in 4.032s
+OK
+python3 tests/test_confirm.py
+Ran 4 tests in 1.138s
+OK
+PASS release version 0.8.1 and rejection of invalid or mismatched tags
+python3 tests/config.py ./cerebrum
+OK 66 parameters incl. both boundaries and rejection
+OK extended UCI and config parser
+OK export, external reload, fallback, spaces in paths and debug log
+PASS
+python3 tests/gui.py ./cerebrum
+OK setup None plies 10 MultiPV 3
+OK setup 0 plies 10 MultiPV 3
+OK setup 43 plies 10 MultiPV 3
+OK setup 501 plies 10 MultiPV 3
+OK setup 959 plies 10 MultiPV 3
+PASS python-chess client 2.0.0
+python3 tests/state.py ./cerebrum
+OK FEN, d, flip, key consistency: 83 positions
+OK EP key difference only for legal captures
+OK malformed inputs: 71 FEN, 7 go, 3 setoption, recovery
+OK EOF during go infinite
+PASS
+python3 tests/board.py ./cerebrum
+OK Chess960 king/rook paths and legal replies in 140 positions
+OK file-specific Chess960 rights and incremental key
+OK halfmove clock 255→256 and four insufficient material cases
+OK independent WDL fallback after DTZ load failure
+OK WDL/DTZ root draws, third occurrence, mate on halfmove 100 and wrong material
+python3 tests/protocol.py ./cerebrum
+OK position rollback, replay ring, repetition, promotion and castles
+OK KQvK, KRvK and KPK draw replies for both colors, bench current history
+OK 12 impossible FENs rejected, 6 genuine checks accepted
+OK live Chess960 castling notation for both wings and colors
+OK invalid go arguments, mixed-case options and rejected option values
+OK infinite and ponder lifecycle, single-command mode terminates
+PASS
+python3 tests/uci_limits.py ./cerebrum
+OK delayed bestmove after limits and mate, CLI searches
+OK interrupted and one-node PVs across 1, 2, 4 workers
+OK timed forced moves, mates and explicit analysis limits
+OK synthetic clock below time reserve, explicit node cap retained
+OK separate white/black clocks, increments only on played turns
+OK decoded 614 legal moves across 28 positions and rejected invalid moves
+PASS
+python3 tests/polybook.py ./cerebrum
+OK Polyglot weights, invalid records, move filters, special moves, depth and history
+PASS
+python3 tests/search.py ./cerebrum
+OK exact single-thread node budgets in 20 searches
+OK capture underpromotion at the horizon and interrupted root depth
+OK defended contact check and smothered mate, both colors
+OK queen sacrifice, smothered mate and checking knight fork in both orientations
+OK 9 independent tactical decisions from wins and losses
+OK 12 mates within 8 nodes and root move restrictions
+OK pinned piece stalemates, mate on halfmove 100, KPK corner draws
+OK draw claims at the horizon, clock-specific TT entries and mate precedence
+OK 36 unique shortest KQvK moves and complete legal mating lines
+OK 3 MultiPV searches with legal continuations
+PASS
+python3 tests/kpk_uci.py ./cerebrum
+PASS 7 KPK searches with clock boundaries and legal promotion lines
+OK
+PASS 792 byte-identical generated exports and imported roster round trips, median us replay 4610.611, cached 223.125
+PASS 256 legal, balanced, distinct opening positions
+Unpacking cerebrum-engine (0.8.1) ...
+Setting up cerebrum-engine (0.8.1) ...
+Removing cerebrum-engine (0.8.1) ...
+Unpacking cerebrum-board (0.8.1) ...
+Setting up cerebrum-board (0.8.1) ...
+Ran 14 tests in 2.382s
+OK
+PASS manual moves, rotation, history, branching and PGN
+PASS promotion, mate, repetition, 50-move rule, results
+PASS PGN roster, CR lines, nested variations, review and new branch
+PASS single-line PGN, Japanese names, black start and disambiguated SAN
+PASS PGN claims, mainline bounds, black start and history cells
+PASS automatic draws, contradictory results and cached SAN export at every ply
+PASS real human vs CPU, swap sides, CPU vs CPU and pause
+PASS stale response discard, mid-search undo, invalid path
+PASS settings roundtrip
+PASS history updates 341 plies, median microseconds per step 43.001
+Removing cerebrum-board (0.8.1) ...
+Unpacking cerebrum-engine (0.8.1) ...
+Setting up cerebrum-engine (0.8.1) ...
+Removing cerebrum-engine (0.8.1) ...
+Unpacking cerebrum-board (0.8.0) ...
+Unpacking cerebrum-engine (0.8.0) ...
+Setting up cerebrum-board (0.8.0) ...
+Setting up cerebrum-engine (0.8.0) ...
+Unpacking cerebrum-board (0.8.1) over (0.8.0) ...
+Unpacking cerebrum-engine (0.8.1) over (0.8.0) ...
+Setting up cerebrum-board (0.8.1) ...
+Setting up cerebrum-engine (0.8.1) ...
+Removing cerebrum-board (0.8.1) ...
+Removing cerebrum-engine (0.8.1) ...
+PASS tests/packages.sh

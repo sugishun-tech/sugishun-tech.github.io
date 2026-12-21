@@ -1,0 +1,49 @@
+Development only. CPU budget estimate 9 guest vCPUs x ~30 minutes (4.5 vCPU h),
+about half for games and analysis. No physical exclusivity guarantee.
+1. Early baseline vs official SF19, v4 seed 80111, 24 distinct pairs, 2+0.02,
+   one worker on guest cores 0 and 1. Check per-ply clocks and final bounds.
+2. v2 seed 80112, 48 pairs per idea vs baseline, 4000 nodes/turn.
+   A: change the order of root alternatives after a fail-low. Expect fewer
+   unresolved collapses, risk of chasing noisy scout bounds.
+   B: use the clock more conservatively when few increments remain in hand.
+   Expect better late depth, risk of missing the first tactical break.
+   Include A+B. Reject clear harm. Fixed nodes cannot test clock allocation,
+   so test B and A+B on clocks instead, 24 pairs each vs baseline at 1+0.01.
+3. Compare A, B, A+B and baseline vs SF19 on the same 24 v3 pairs,
+   1+0.01, seed 80113. Interleave by block. No early score stops.
+   For strength promotion require positive paired score delta with one-sided
+   sign-flip p < .05/3 vs baseline on direct comparisons, no self-play
+   regression, then independent replication. Otherwise keep opt-in only.
+4. After correctness and release gates, compare shipping build and baseline
+   against SF19 on 32 v4 pairs excluding (1), 2+0.02, seed 80114.
+   Also play shipping vs baseline on those openings. No post-hoc pooling.
+For all timed games one thread, 256 MiB hash each, no books/TB/ponder,
+skill 20, unlimited strength, fresh hash. Stop on infrastructure failure,
+retain fault scores, never replay engine errors. No confirmation openings used.
+Bootstrap seed 80115, 20000 resamples of intact pairs for descriptive bounds.
+
+Additional development probe, declared before drawing the positions or running
+the release build against SF19. Run two more v2 pairs at 60+0.6, seeds 80116
+and 80117, one pair on each of two disjoint CPU sets. Use v2 positions unused
+in step 2, randomly sampled with 80116. This reused development suite and VM
+cannot count toward confirmation. No selection based on these four games.
+
+Follow-up C, after A and B: in the five baseline Black losses, deeper analysis
+favored quiet alternatives in four. Reduce root LMR by one ply for quiet moves
+when slightly worse, excluding clearly lost positions. Expect more quiet
+defenses searched, risk shallower PVs. New hypothesis after inspecting results,
+not eligible for default promotion. Fixed v2 48-pair 4000-node screen 80112,
+then v3 paired SF19 test in four 6-pair blocks as above for diagnosis.
+
+Portable follow-up. The first paired portable speed sample suggested a 7%
+wall NPS loss, with identical moves and depths. Before playing portable
+games, reserve 24 additional v4 positions excluding both native samples.
+Seed 80118, two 12-pair blocks with swapped CPU sets, 2+0.02 against the
+same SF19 for both Debian builds. Finish both blocks, report separately,
+no strength promotion. Also repeat the isolated layout speed comparison.
+
+The repeated fixed-node comparison lost throughput in the read-only
+layout. Keep that layout optional regardless of its score. Retest the
+standard portable build vs SF19 for all 24 portable pairs. Use the same
+seeds and controls as above on a third CPU set. The extra arm starts
+later. No early score stops and no pooling with native games.

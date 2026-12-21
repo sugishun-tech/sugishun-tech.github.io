@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+if [ "$1" = purge ] && [ -f /etc/sumiwatch/.service-uid ]; then
+    uid=$(cat /etc/sumiwatch/.service-uid)
+    if [ "$uid" = "$(id -u sumiwatch 2>/dev/null || echo missing)" ] && [ "$uid" -gt 0 ]; then
+        test ! -L /var/lib/sumiwatch
+        if [ -d /var/lib/sumiwatch ]; then
+            test "$(stat -c %u /var/lib/sumiwatch)" = "$uid"
+            rm -rf --one-file-system -- /var/lib/sumiwatch
+        fi
+        deluser --system sumiwatch
+        if getent group sumiwatch >/dev/null; then delgroup --only-if-empty sumiwatch; fi
+        rm -f /etc/sumiwatch/.service-uid
+        rmdir /etc/sumiwatch 2>/dev/null || :
+    fi
+fi
+if [ -d /run/systemd/system ]; then systemctl daemon-reload; fi

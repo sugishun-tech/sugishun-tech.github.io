@@ -1,0 +1,129 @@
+{
+  "checks_per_evaluator": {
+    "children": 13340,
+    "parents": 423,
+    "score_mismatches": 0,
+    "special_moves": 7
+  },
+  "coefficients_changed": 56,
+  "completed_label_depth": {
+    "2": 193,
+    "3": 203,
+    "4": 24,
+    "5": 3
+  },
+  "experiment": "L1",
+  "flags": [
+    "g++",
+    "-std=c++20",
+    "-O3",
+    "-Wall",
+    "-Wextra",
+    "-Wpedantic",
+    "-Iengine"
+  ],
+  "games": 48,
+  "outputs_sha256": {
+    "eval.cpp": "dbf6010ab617b973093d7dcbb05015fed24d0ffbd26bccf3fafde76185216e94",
+    "fitted.hpp": "0cedc5c9e4bf04e9c6b653eaa7325b36506b502c4ee098bd137fc9b3d6249212",
+    "positions.sha256": "3e24e749de79d1b9f746d97e2328901ff7aaced8b3e07aee138c4768e03539f0",
+    "samples.tsv": "8e8e9b9928bac110bc055a25c8b0b144c5987ba33401a05e519c1cbcf282b566"
+  },
+  "player_nodes": 1443759,
+  "repeated_rows_excluded": 8,
+  "samples": 423,
+  "seed_plus_game_id": 106157,
+  "sources_sha256": {
+    "engine/board.cpp": "cfef785af1a9eb8261f2582be3a3133328f6903d5b13bd0245d4cc7fc3127dcc",
+    "engine/board.hpp": "0711b1b0a6cd1b44fcde44d0022ca495fb0164f1354479f9e3b3139916a3efb7",
+    "engine/eval.cpp": "ce106cab0afccdaf8d2f93dcc2ea2290bb8244aa41ffa295fd5eff8a44a8ca24",
+    "engine/eval.hpp": "0bf5bcbbbe72ef2a0c8caa12b5c6ebb4c98142c6d1e15e6f08c30c071fd7fa27",
+    "engine/search.cpp": "5ede76b22655e4d3372f2a96b11a7f41ba9fc845c3458cee8387bba1e8baeec5",
+    "engine/search.hpp": "ddb7b3725606a4698524a467b36ed312103ecd6ca02588704e2613b3ef3790dc",
+    "learning/check.cpp": "db917e00efa8d04029f9ac6c45d249a08eeb658154af812d23ed2ff13e1fd286",
+    "learning/selfplay.cpp": "c4958eab60151303a1b429fd75389352ef720c7e28aeb50b84fd50dbfcf72be5",
+    "learning/train.py": "8d527d7cc267372d9893428d106325c1e827b9aa8064e7af407d3375e48ca1f5"
+  },
+  "teacher_nodes": 1923277,
+  "termination": {
+    "cutoff": 16,
+    "mate": 27,
+    "repetition": 5
+  },
+  "training": {
+    "base": {
+      "count": 329,
+      "mae_cp": 61.80547112462006,
+      "rmse_cp": 129.5006307855687
+    },
+    "fitted": {
+      "count": 329,
+      "mae_cp": 58.963525835866264,
+      "rmse_cp": 124.84559460550146
+    }
+  },
+  "training_game_ids": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    9,
+    11,
+    12,
+    13,
+    14,
+    16,
+    17,
+    18,
+    19,
+    21,
+    22,
+    23,
+    24,
+    26,
+    27,
+    28,
+    29,
+    31,
+    32,
+    33,
+    34,
+    36,
+    37,
+    38,
+    39,
+    41,
+    42,
+    43,
+    44,
+    46,
+    47
+  ],
+  "validation": {
+    "base": {
+      "count": 86,
+      "mae_cp": 75.3953488372093,
+      "rmse_cp": 166.30456789374603
+    },
+    "fitted": {
+      "count": 86,
+      "mae_cp": 76.55813953488372,
+      "rmse_cp": 162.9504847035328
+    }
+  },
+  "validation_game_ids": [
+    0,
+    5,
+    10,
+    15,
+    20,
+    25,
+    30,
+    35,
+    40,
+    45
+  ]
+}

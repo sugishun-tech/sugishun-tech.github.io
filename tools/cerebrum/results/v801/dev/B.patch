@@ -1,0 +1,19 @@
+--- a/src/search.c
++++ b/src/search.c
+@@ -769,6 +769,16 @@
+       if (pos->completedDepth >= 8 && multiPV == 1)
+         totalTime *= 1.0 - clamp((effort - 0.62) * 0.9, 0.0, 0.30);
+
++      // With few increments left in reserve, cap spikes in the soft
++      // target. Keep the hard stop and explicit analysis limits intact.
++      if (!Limits.movestogo && !Threads.ponder && Limits.inc[stm()] > 0
++          && !Limits.depth && !Limits.movetime && !Limits.nodes && !Limits.mate) {
++        double stock = (double)Limits.time[stm()] / Limits.inc[stm()];
++        double cap = Limits.inc[stm()] * 0.85 + Limits.time[stm()] / 28.0;
++        double weight = clamp((48.0 - stock) / 32.0, 0., 1.);
++        totalTime -= weight * max(0.0, totalTime - cap);
++      }
++
+       // Preserve clock for the next decision on forced replies.
+       // This cap only applies to managed clocks outside ponder.
+       if (rm->size == 1 && !Threads.ponder)

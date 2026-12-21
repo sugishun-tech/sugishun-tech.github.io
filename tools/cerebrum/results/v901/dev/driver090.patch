@@ -1,0 +1,39 @@
+diff --git b/tools/match.py a/tools/match.py
+index 5395d9e..503d5b3 100755
+--- b/tools/match.py
++++ a/tools/match.py
+@@ -465,10 +464,0 @@ def _options(args):
+-def _parallel_game(spec, cpus, white, opening, seed, limits):
+-    a, b, *config = spec
+-    commands = [["taskset", "-c", str(cpu), *cmd] for cpu, cmd in zip(cpus, (a, b))]
+-    players = _Players(*commands, *config)
+-    try:
+-        return players.play(white, opening, seed, *limits)
+-    finally:
+-        players.close()
+-
+-
+@@ -491,12 +480,0 @@ def _pairs(args, pool):
+-    if getattr(args, "pair_cpus", None):
+-        # Independent controllers, engines and CPU sets for reversed colors.
+-        # Return the original color order regardless of which game ends first.
+-        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as workers:
+-            for index, opening in enumerate(draws):
+-                seed = args.seed + index
+-                first = bool(random.Random(seed).getrandbits(1))
+-                pair = [workers.submit(_parallel_game, spec, args.pair_cpus[i:i+2],
+-                                       first if not i else not first, opening, seed, limits[:-1])
+-                        for i in (0, 2)]
+-                yield [game.result() for game in pair]
+-        return
+@@ -540,2 +517,0 @@ def main():
+-    p.add_argument("--pair-cpus", type=int, nargs=4, metavar=("A1", "B1", "A2", "B2"),
+-                   default=argparse.SUPPRESS, help="play both colors concurrently on four Linux CPUs")
+@@ -558,4 +533,0 @@ def main():
+-    if hasattr(args, "pair_cpus") and (
+-            args.cpus or args.threads != 1 or args.jobs != 1 or getattr(args, "reuse_processes", False)
+-            or len(set(args.pair_cpus)) != 4 or not set(args.pair_cpus) <= os.sched_getaffinity(0)):
+-        p.error("--pair-cpus requires four distinct allowed CPUs, fresh processes, no --cpus and one job/thread")
+@@ -637 +609 @@ def main():
+-                        elif t["name"].lower() in {"cerebrum 0.9.0", "cerebrum 0.9.1"}:
++                        elif t["name"].lower().startswith("cerebrum 0.9.0"):

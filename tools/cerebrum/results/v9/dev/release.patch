@@ -1,0 +1,8 @@
+--- a/engine/main.cpp
++++ b/engine/main.cpp
+@@ -181 +181 @@
+-            if (left < 500) l.milliseconds = l.milliseconds * left / 500;
++            if (left < 200) l.milliseconds = l.milliseconds * left / 200;
+@@ -187 +187 @@
+-        bool emergency = !l.infinite && left>=0 && left<=150;
++        bool emergency = !l.infinite && left>=0 && left<=50;

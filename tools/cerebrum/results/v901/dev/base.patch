@@ -1,0 +1,108 @@
+diff --git b/Makefile a/Makefile
+index f909814..b67e52e 100644
+--- b/Makefile
++++ a/Makefile
+@@ -36 +35,0 @@ test: audit build/rules
+-	$(PYTHON) learning/test_train.py
+diff --git b/VERSION a/VERSION
+index f374f66..ac39a10 100644
+--- b/VERSION
++++ a/VERSION
+@@ -1 +1 @@
+-0.9.1
++0.9.0
+diff --git b/engine/board.cpp a/engine/board.cpp
+index b588875..8951606 100644
+--- b/engine/board.cpp
++++ a/engine/board.cpp
+@@ -32 +31,0 @@ struct Geometry {
+-    Bits crossfire[64]{};
+@@ -49 +47,0 @@ struct Geometry {
+-                if (dx) crossfire[sq] |= bit(t);
+@@ -191,12 +189 @@ void Board::play(Move m) {
+-bool Board::free_push() const {
+-    // A straight push cannot uncover the king on its own file.
+-    // Exclude every other possible line pin, even if no slider is present.
+-    Bits src = pieces[side][PAWN] & ~g.crossfire[king(side)];
+-    return ((side == WHITE ? src << 8 : src >> 8) & ~occ()) != 0;
+-}
+-
+-void Board::legal(Moves& out) const { generate<false>(out); }
+-void Board::tactical(Moves& out) const { generate<true>(out); }
+-
+-template<bool Tactical>
+-void Board::generate(Moves& out) const {
++void Board::legal(Moves& out) const {
+@@ -213,2 +200 @@ void Board::generate(Moves& out) const {
+-    const Bits destinations = Tactical ? foes : ~us;
+-    Bits steps = g.king[k] & destinations;
++    Bits steps = g.king[k] & ~us;
+@@ -239 +225 @@ void Board::generate(Moves& out) const {
+-    if (!Tactical && evade == ~Bits{} && rights) {
++    if (evade == ~Bits{} && rights) {
+@@ -266 +252 @@ void Board::generate(Moves& out) const {
+-        if ((!Tactical || rank(one) == 0 || rank(one) == 7) && !(all & bit(one))) {
++        if (!(all & bit(one))) {
+@@ -287 +273 @@ void Board::generate(Moves& out) const {
+-            targets &= destinations & allowed(from);
++            targets &= ~us & allowed(from);
+diff --git b/engine/board.hpp a/engine/board.hpp
+index 87f2635..1c093df 100644
+--- b/engine/board.hpp
++++ a/engine/board.hpp
+@@ -53,4 +52,0 @@ struct Board {
+-    // A sufficient witness of mobility only when the king is not in check.
+-    bool free_push() const;
+-    // Legal captures and promotions, in the same order as legal().
+-    void tactical(Moves& out) const;
+@@ -63 +58,0 @@ private:
+-    template<bool Tactical> void generate(Moves& out) const;
+diff --git b/engine/main.cpp a/engine/main.cpp
+index 2cac810..7cff6f8 100644
+--- b/engine/main.cpp
++++ a/engine/main.cpp
+@@ -176 +176 @@ class Session {
+-        if (left>=0 && !l.infinite) {
++        if (left>=0 && l.milliseconds<0 && !l.infinite) {
+@@ -180,4 +180,2 @@ class Session {
+-            int64_t budget = std::min(bank,bank/horizon_moves + 9*inc/10);
+-            if (left < 500) budget = budget * left / 500;
+-            // A second ceiling must never supersede a shorter clock.
+-            if (l.milliseconds < 0 || budget < l.milliseconds) l.milliseconds = budget;
++            l.milliseconds = std::min(bank,bank/horizon_moves + 9*inc/10);
++            if (left < 500) l.milliseconds = l.milliseconds * left / 500;
+diff --git b/engine/search.cpp a/engine/search.cpp
+index 59ecb79..0669158 100644
+--- b/engine/search.cpp
++++ a/engine/search.cpp
+@@ -56,4 +55,0 @@ int Search::visit(const Board& b, int ply, int depth, int alpha, int beta, uint6
+-    const bool quiet_layer = depth <= 0 && !checked;
+-    // Before omitting quiets, prove that this cannot be stalemate. A claim
+-    // by intended move needs at least seven reversible plies in the past.
+-    const bool tactical_only = quiet_layer && b.halfmove < 7 && b.free_push();
+@@ -61,4 +57,2 @@ int Search::visit(const Board& b, int ply, int depth, int alpha, int beta, uint6
+-    if (!tactical_only) {
+-        b.legal(moves);
+-        if (!moves.n) return checked ? ply - mate : 0;
+-    }
++    b.legal(moves);
++    if (!moves.n) return checked ? ply - mate : 0;
+@@ -75,10 +68,0 @@ int Search::visit(const Board& b, int ply, int depth, int alpha, int beta, uint6
+-    if (quiet_layer) {
+-        best = std::max(best, evaluate(b));
+-        if (best >= beta) return best;
+-        alpha = std::max(best, alpha);
+-        if (tactical_only) {
+-            b.tactical(moves);
+-            if (!moves.n) return best;
+-        }
+-    }
+-
+@@ -96,0 +81,7 @@ int Search::visit(const Board& b, int ply, int depth, int alpha, int beta, uint6
++    bool quiet_layer = depth <= 0 && !checked;
++    if (quiet_layer) {
++        best = std::max(best, evaluate(b));
++        if (best >= beta) return best;
++        alpha = std::max(best, alpha);
++    }
++

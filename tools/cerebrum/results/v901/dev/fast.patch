@@ -1,0 +1,20 @@
+diff --git b/Makefile a/Makefile
+index f909814..b67e52e 100644
+--- b/Makefile
++++ a/Makefile
+@@ -36 +35,0 @@ test: audit build/rules
+-	$(PYTHON) learning/test_train.py
+diff --git b/engine/main.cpp a/engine/main.cpp
+index 2cac810..7cff6f8 100644
+--- b/engine/main.cpp
++++ a/engine/main.cpp
+@@ -176 +176 @@ class Session {
+-        if (left>=0 && !l.infinite) {
++        if (left>=0 && l.milliseconds<0 && !l.infinite) {
+@@ -180,4 +180,2 @@ class Session {
+-            int64_t budget = std::min(bank,bank/horizon_moves + 9*inc/10);
+-            if (left < 500) budget = budget * left / 500;
+-            // A second ceiling must never supersede a shorter clock.
+-            if (l.milliseconds < 0 || budget < l.milliseconds) l.milliseconds = budget;
++            l.milliseconds = std::min(bank,bank/horizon_moves + 9*inc/10);
++            if (left < 500) l.milliseconds = l.milliseconds * left / 500;

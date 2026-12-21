@@ -1,0 +1,202 @@
+{
+  "actual": {
+    "go": "go depth 10 nodes 23754976 searchmoves f3d4",
+    "wall_ms": 23006.858,
+    "iterations": [
+      {
+        "depth": 1,
+        "seldepth": 1,
+        "time": 0,
+        "nodes": 2,
+        "cp": 90,
+        "pv": "f3d4"
+      },
+      {
+        "depth": 2,
+        "seldepth": 6,
+        "time": 0,
+        "nodes": 94,
+        "cp": 83,
+        "pv": "f3d4 a6d3"
+      },
+      {
+        "depth": 3,
+        "seldepth": 10,
+        "time": 0,
+        "nodes": 482,
+        "cp": 66,
+        "pv": "f3d4 a6d3 e1d1"
+      },
+      {
+        "depth": 4,
+        "seldepth": 11,
+        "time": 1,
+        "nodes": 3888,
+        "cp": 76,
+        "pv": "f3d4 b7b6 e1d2 b6b1 g1g2"
+      },
+      {
+        "depth": 5,
+        "seldepth": 14,
+        "time": 34,
+        "nodes": 16814,
+        "cp": 50,
+        "pv": "f3d4 a6d3 g1f2 b7b2 d4e2"
+      },
+      {
+        "depth": 6,
+        "seldepth": 14,
+        "time": 296,
+        "nodes": 70016,
+        "cp": -40,
+        "pv": "f3d4 b7b6 a5a6 b6a6 a4a5 a6b7"
+      },
+      {
+        "depth": 7,
+        "seldepth": 15,
+        "time": 1147,
+        "nodes": 233862,
+        "cp": -52,
+        "pv": "f3d4 b7b6 e1d2 a6d3 d2d3 c8c1 g1g2 b6a5"
+      },
+      {
+        "depth": 8,
+        "seldepth": 18,
+        "time": 3833,
+        "nodes": 1045030,
+        "cp": -52,
+        "pv": "f3d4 b7b6 e1d2 a6d3 d2d3 c8c1 g1g2 b6a5"
+      },
+      {
+        "depth": 9,
+        "seldepth": 19,
+        "time": 9461,
+        "nodes": 3562827,
+        "cp": -150,
+        "pv": "f3d4 b7b6 a5a6 b6a6 e1b4 c8a8 a4a5 a6a5 b4b7"
+      },
+      {
+        "depth": 10,
+        "seldepth": 23,
+        "time": 23006,
+        "nodes": 14488737,
+        "cp": -172,
+        "pv": "f3d4 c8c4 e1f1 c4a4 a5a4 a6f1 g1f1 b7h1 f1f2 h1h2 f2f3"
+      },
+      {
+        "depth": 10,
+        "seldepth": 23,
+        "time": 23006,
+        "nodes": 14488737,
+        "cp": -172,
+        "pv": "f3d4 c8c4 e1f1 c4a4 a5a4 a6f1 g1f1 b7h1 f1f2 h1h2 f2f3"
+      }
+    ],
+    "static_cp": -54,
+    "cutoffs": 2612068,
+    "hits": 376251,
+    "reduced": 0,
+    "visited": 14488737,
+    "move": "f3d4"
+  },
+  "alternative": {
+    "go": "go depth 10 nodes 23754976 searchmoves e1d2",
+    "wall_ms": 21672.504,
+    "iterations": [
+      {
+        "depth": 1,
+        "seldepth": 5,
+        "time": 0,
+        "nodes": 8,
+        "cp": -71,
+        "pv": "e1d2"
+      },
+      {
+        "depth": 2,
+        "seldepth": 5,
+        "time": 0,
+        "nodes": 100,
+        "cp": -81,
+        "pv": "e1d2 b7b1 d2e1"
+      },
+      {
+        "depth": 3,
+        "seldepth": 12,
+        "time": 0,
+        "nodes": 483,
+        "cp": -81,
+        "pv": "e1d2 b7b1 d2e1"
+      },
+      {
+        "depth": 4,
+        "seldepth": 12,
+        "time": 1,
+        "nodes": 2566,
+        "cp": -67,
+        "pv": "e1d2 b7b1 d2e1 b1e1 f3e1"
+      },
+      {
+        "depth": 5,
+        "seldepth": 12,
+        "time": 5,
+        "nodes": 9075,
+        "cp": -313,
+        "pv": "e1d2 b7b1 f3e1 c8c2 d2c2 b1e1 g1g2 e1a5"
+      },
+      {
+        "depth": 6,
+        "seldepth": 14,
+        "time": 26,
+        "nodes": 48382,
+        "cp": -313,
+        "pv": "e1d2 b7b1 f3e1 c8c2 d2c2 b1e1 g1g2 e1a5"
+      },
+      {
+        "depth": 7,
+        "seldepth": 17,
+        "time": 132,
+        "nodes": 253049,
+        "cp": -95,
+        "pv": "e1d2 c8c3 a5a6 b7a6 d2d4 c3c1 g1g2"
+      },
+      {
+        "depth": 8,
+        "seldepth": 17,
+        "time": 726,
+        "nodes": 918514,
+        "cp": -128,
+        "pv": "e1d2 c8c3 a5a6 c3f3 d2d1 b7a6 d1f3 a6a4"
+      },
+      {
+        "depth": 9,
+        "seldepth": 22,
+        "time": 3590,
+        "nodes": 4261844,
+        "cp": -117,
+        "pv": "e1d2 b7b6 g1g2 d4d3 f3e1 a6b7 g2f1 b7e4 a5b5"
+      },
+      {
+        "depth": 10,
+        "seldepth": 23,
+        "time": 21667,
+        "nodes": 15805857,
+        "cp": -112,
+        "pv": "e1d2 c8c3 f3e1 c3e3 a5c5 b7e4 c5c1 e3e2 d2d1 e2b2"
+      },
+      {
+        "depth": 10,
+        "seldepth": 23,
+        "time": 21672,
+        "nodes": 15805857,
+        "cp": -112,
+        "pv": "e1d2 c8c3 f3e1 c3e3 a5c5 b7e4 c5c1 e3e2 d2d1 e2b2"
+      }
+    ],
+    "static_cp": -54,
+    "cutoffs": 2989567,
+    "hits": 425176,
+    "reduced": 0,
+    "visited": 15805857,
+    "move": "e1d2"
+  }
+}

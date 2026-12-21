@@ -1,0 +1,77 @@
+{
+	"assets.json": {
+		"source": "https://raw.githubusercontent.com/gorhill/uBlock/master/assets/assets.json",
+		"bytes": 35474,
+		"sha256": "f6b7f5534ebc0b71451d1ca7774932ecd556de35ac5bcaae3d96e3b5fbf5795a"
+	},
+	"thirdparties/publicsuffix.org/list/effective_tld_names.dat": {
+		"source": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/thirdparties/publicsuffix.org/list/effective_tld_names.dat",
+		"bytes": 350869,
+		"sha256": "722081d75d499e0dda094d86342f7456bef8fac92585ce8c69d34d3ef39ca3fc"
+	},
+	"thirdparties/pgl.yoyo.org/as/serverlist.txt": {
+		"source": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/thirdparties/pgl.yoyo.org/as/serverlist",
+		"bytes": 95939,
+		"sha256": "c0bbb82d0afde2d4c91d3d5984d7c7aa444fdfbc8e34571fc193990e369be91b"
+	},
+	"thirdparties/urlhaus-filter/urlhaus-filter-online.txt": {
+		"source": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/master/thirdparties/urlhaus-filter/urlhaus-filter-online.txt",
+		"bytes": 42829,
+		"sha256": "fce2012304dae43315a121bed3c1c4f175739d68060f200dc2742cde6d2686ef"
+	},
+	"ublock/badlists.txt": {
+		"source": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/gh-pages/filters/badlists.txt",
+		"bytes": 6136,
+		"sha256": "d95f9665147efbcf4be562836e75c3ee4fd227552bf851f54baae914f8cb00bb"
+	},
+	"thirdparties/adguard/7.txt": {
+		"source": "https://filters.adtidy.org/extension/ublock/filters/7.txt",
+		"bytes": 760953,
+		"sha256": "c98765af7f472243b902209247cdddcd0cbc5f3b2a64a26b94c96449c5cf918b"
+	},
+	"thirdparties/yuki2718/jpf-plus.txt": {
+		"source": "https://yuki2718.github.io/adblock2/japanese/jpf-plus.txt",
+		"bytes": 38660,
+		"sha256": "2a1433beed092ff89abcaf89e5c8e8863d89c4554cc2d86076a99729cf83d9b0"
+	},
+	"thirdparties/yuki2718/jpfp-ub.txt": {
+		"source": "https://yuki2718.github.io/adblock2/japanese/jpfp-ub.txt",
+		"bytes": 15335,
+		"sha256": "f5b5941379899e08dd5c765fe1e7ec5cbdc9a854e90d39996b9bcd6038fa9af1"
+	},
+	"ublock/filters.min.txt": {
+		"source": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/gh-pages/filters/filters.min.txt",
+		"bytes": 1939152,
+		"sha256": "48e1b7432336b97ba9c3b962ce37f54298c746a42454523bc891c8c278e55f79"
+	},
+	"ublock/privacy.min.txt": {
+		"source": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/gh-pages/filters/privacy.min.txt",
+		"bytes": 141074,
+		"sha256": "517aacb590a59e09b9ea3adcdd924cc53936ea4bf03eadb0e7de4cf6f0918c54"
+	},
+	"ublock/badware.min.txt": {
+		"source": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/gh-pages/filters/badware.min.txt",
+		"bytes": 160343,
+		"sha256": "c0eb6015343a6d5e055348c9b316bf2203092ab7a2629cf097cc0f0271685ca5"
+	},
+	"ublock/unbreak.min.txt": {
+		"source": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/gh-pages/filters/unbreak.min.txt",
+		"bytes": 178909,
+		"sha256": "8d5b35c3d966ab911152709392b9bc0b9e6a75d064eccdb17df5449453ee3bfc"
+	},
+	"ublock/quick-fixes.min.txt": {
+		"source": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/gh-pages/filters/quick-fixes.min.txt",
+		"bytes": 72281,
+		"sha256": "28137c706cf099c9a5b1f5561f434e6ec5c40ea83049cca8a81d78ee5f340dda"
+	},
+	"thirdparties/easylist/easylist.txt": {
+		"source": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/gh-pages/thirdparties/easylist.txt",
+		"bytes": 2166191,
+		"sha256": "04135c3a41f31e2b7fccb13da43513d4e9b6d3219b6d19c8608a9e6651c273ce"
+	},
+	"thirdparties/easylist/easyprivacy.txt": {
+		"source": "https://raw.githubusercontent.com/uBlockOrigin/uAssets/gh-pages/thirdparties/easyprivacy.txt",
+		"bytes": 1517659,
+		"sha256": "2c1ebfadfdbfe8b9de5d1c806f9cec8a33b848eda33d02ba2ca1275dd3678eb6"
+	}
+}

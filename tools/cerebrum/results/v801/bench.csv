@@ -1,0 +1,13 @@
+binary,rep,depth,positions,ms,nodes,nps,bestmove_sha256
+baseline,1,8,51,1864,147163,78950,d16ffbfdc23d885dfffdc4a0900cbc3a1de3416bc23dc4f3ec6ecdfe7bd6575c
+cerebrum,1,8,51,1964,147150,74923,d16ffbfdc23d885dfffdc4a0900cbc3a1de3416bc23dc4f3ec6ecdfe7bd6575c
+baseline,2,8,51,2696,147163,54585,d16ffbfdc23d885dfffdc4a0900cbc3a1de3416bc23dc4f3ec6ecdfe7bd6575c
+cerebrum,2,8,51,10594,147150,13889,d16ffbfdc23d885dfffdc4a0900cbc3a1de3416bc23dc4f3ec6ecdfe7bd6575c
+baseline,3,8,51,8224,147163,17894,d16ffbfdc23d885dfffdc4a0900cbc3a1de3416bc23dc4f3ec6ecdfe7bd6575c
+cerebrum,3,8,51,10532,147150,13971,d16ffbfdc23d885dfffdc4a0900cbc3a1de3416bc23dc4f3ec6ecdfe7bd6575c
+repeat-baseline,1,8,51,262,147163,561690,d16ffbfdc23d885dfffdc4a0900cbc3a1de3416bc23dc4f3ec6ecdfe7bd6575c
+repeat-final,1,8,51,325,147150,452769,d16ffbfdc23d885dfffdc4a0900cbc3a1de3416bc23dc4f3ec6ecdfe7bd6575c
+repeat-baseline,2,8,51,322,147163,457027,d16ffbfdc23d885dfffdc4a0900cbc3a1de3416bc23dc4f3ec6ecdfe7bd6575c
+repeat-final,2,8,51,346,147150,425289,d16ffbfdc23d885dfffdc4a0900cbc3a1de3416bc23dc4f3ec6ecdfe7bd6575c
+repeat-baseline,3,8,51,236,147163,623572,d16ffbfdc23d885dfffdc4a0900cbc3a1de3416bc23dc4f3ec6ecdfe7bd6575c
+repeat-final,3,8,51,299,147150,492140,d16ffbfdc23d885dfffdc4a0900cbc3a1de3416bc23dc4f3ec6ecdfe7bd6575c

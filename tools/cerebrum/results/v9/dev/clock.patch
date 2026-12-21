@@ -1,0 +1,16 @@
+--- a/engine/main.cpp
++++ b/engine/main.cpp
+@@ -156 +156 @@
+-            if (name=="wtime" || name=="btime") clock_seen = true;
++            if (name=="wtime" || name=="btime" || name=="movetime") clock_seen = true;
+@@ -171,4 +170,0 @@
+-        if (l.restrict_moves && l.root_moves.empty()) {
+-            send("info string No legal searchmoves");
+-            return send("bestmove 0000");
+-        }
+@@ -181 +177 @@
+-            if (left < 500) l.milliseconds = l.milliseconds * left / 500;
++            if (left < 200) l.milliseconds = l.milliseconds * left / 200;
+@@ -187 +183 @@
+-        bool emergency = !l.infinite && left>=0 && left<=150;
++        bool emergency = !l.infinite && left>=0 && left<=50;

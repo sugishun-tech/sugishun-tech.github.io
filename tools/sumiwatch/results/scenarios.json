@@ -1,0 +1,209 @@
+{
+  "counts": {
+    "TP": 14,
+    "TN": 14,
+    "FP": 2,
+    "FN": 3
+  },
+  "scenarios": [
+    [
+      "staged browser chain",
+      "TP",
+      [
+        "exec",
+        "chain",
+        "chain"
+      ]
+    ],
+    [
+      "memory executable",
+      "TP",
+      [
+        "exec"
+      ]
+    ],
+    [
+      "unexpected UID",
+      "TP",
+      [
+        "privilege"
+      ]
+    ],
+    [
+      "privileged capabilities",
+      "TP",
+      [
+        "privilege"
+      ]
+    ],
+    [
+      "new SSH key",
+      "TP",
+      [
+        "integrity"
+      ]
+    ],
+    [
+      "unexpected VPN source",
+      "TP",
+      [
+        "vpn"
+      ]
+    ],
+    [
+      "many ports",
+      "TP",
+      [
+        "scan"
+      ]
+    ],
+    [
+      "high TX",
+      "TP",
+      [
+        "volume"
+      ]
+    ],
+    [
+      "deceptive comm",
+      "TP",
+      [
+        "exec"
+      ]
+    ],
+    [
+      "system preload change",
+      "TP",
+      [
+        "integrity"
+      ]
+    ],
+    [
+      "server shell",
+      "TP",
+      [
+        "exec"
+      ]
+    ],
+    [
+      "cross-process write",
+      "TP",
+      [
+        "access"
+      ]
+    ],
+    [
+      "odd port periodic",
+      "TP",
+      [
+        "periodic"
+      ]
+    ],
+    [
+      "high entropy burst",
+      "TP",
+      [
+        "dns"
+      ]
+    ],
+    [
+      "low-rate periodic HTTPS only",
+      "FN",
+      []
+    ],
+    [
+      "single trace only",
+      "FN",
+      []
+    ],
+    [
+      "anonymous RWX alone",
+      "FN",
+      []
+    ],
+    [
+      "browser new peers",
+      "TN",
+      []
+    ],
+    [
+      "browser content children",
+      "TN",
+      []
+    ],
+    [
+      "ordinary HTTPS reconnect",
+      "TN",
+      []
+    ],
+    [
+      "VPN source expected",
+      "TN",
+      []
+    ],
+    [
+      "private bridge",
+      "TN",
+      []
+    ],
+    [
+      "new Python venv",
+      "TN",
+      []
+    ],
+    [
+      "test build temporary",
+      "TN",
+      []
+    ],
+    [
+      "normal debugger",
+      "TN",
+      []
+    ],
+    [
+      "scripted shell",
+      "TN",
+      []
+    ],
+    [
+      "normal updates",
+      "TN",
+      []
+    ],
+    [
+      "compiler load",
+      "TN",
+      []
+    ],
+    [
+      "loopback dev server",
+      "TN",
+      []
+    ],
+    [
+      "normal package administration",
+      "TN",
+      []
+    ],
+    [
+      "legitimate autostart install",
+      "FP",
+      [
+        "integrity"
+      ]
+    ],
+    [
+      "legitimate shell startup edit",
+      "FP",
+      [
+        "integrity"
+      ]
+    ],
+    [
+      "normal DNS",
+      "TN",
+      []
+    ]
+  ]
+}

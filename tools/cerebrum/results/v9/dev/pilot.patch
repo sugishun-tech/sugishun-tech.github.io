@@ -1,0 +1,55 @@
+--- a/engine/main.cpp
++++ b/engine/main.cpp
+@@ -81 +80,0 @@
+-    bool wait_for_stop = false;
+@@ -126,2 +124,0 @@
+-        wait_for_stop = false;
+-        auto received = std::chrono::steady_clock::now();
+@@ -140 +137 @@
+-        bool limited = false, clock_seen = false;
++        bool limited = false;
+@@ -156,6 +153 @@
+-            if (name=="wtime" || name=="btime") clock_seen = true;
+-            if (!number(w[i+1],n)) {
+-                if (name!="wtime" && name!="btime" && name!="movetime") continue;
+-                // Some clock managers report negative or exhausted time.
+-                n = 0;
+-            }
++            if (!number(w[i+1],n)) continue;
+@@ -171,5 +162,0 @@
+-        if (l.restrict_moves && l.root_moves.empty()) {
+-            send("info string No legal searchmoves");
+-            return send("bestmove 0000");
+-        }
+-        if (clock_seen && left<0) left = 0;
+@@ -181 +167,0 @@
+-            if (left < 500) l.milliseconds = l.milliseconds * left / 500;
+@@ -184,14 +170 @@
+-        wait_for_stop = l.infinite;
+-        // When barely any clock remains, avoid scheduling a new thread.
+-        // Keep a small deterministic cap even if the increment is large.
+-        bool emergency = !l.infinite && left>=0 && left<=150;
+-        if (emergency) {
+-            l.nodes = std::min<uint64_t>(l.nodes, 256);
+-            l.milliseconds = std::min<int64_t>(l.milliseconds, 1);
+-        }
+-        auto work = [this,l,received]() mutable {
+-            if (l.milliseconds >= 0) {
+-                auto setup = std::chrono::duration_cast<std::chrono::milliseconds>(
+-                    std::chrono::steady_clock::now()-received).count();
+-                l.milliseconds = std::max<int64_t>(0, l.milliseconds - setup);
+-            }
++        worker = std::thread([this,l]{
+@@ -200 +172,0 @@
+-            if (result.depth) info(result);
+@@ -205,3 +177 @@
+-        };
+-        if (emergency) work();
+-        else worker = std::thread(std::move(work));
++        });
+@@ -239,4 +209 @@
+-    void wait() {
+-        if (wait_for_stop) finish();
+-        else if (worker.joinable()) worker.join();
+-    }
++    void wait() { if (worker.joinable()) worker.join(); }

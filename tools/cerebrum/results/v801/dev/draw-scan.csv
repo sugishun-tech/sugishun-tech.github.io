@@ -1,0 +1,14 @@
+pgn,game,ply,move,played_cp,best,best_cp,fen,pv
+trial-baseline-3,6,65,g6f7,304,g6f7,258,4r1k1/1bq2pp1/pp2pbPp/8/P1p3Q1/1P5P/6P1/1BB1R2K w - - 0 33,33. gxf7+ Qxf7 34. Bg6 Qe7 35. Bxe8 Qxe8 36. bxc4 Qxa4 37. Qxe6+ Kh7
+trial-baseline-3,6,67,b1g6,295,b1g6,284,4r1k1/1b3qp1/pp2pb1p/8/P1p3Q1/1P5P/6P1/1BB1R2K w - - 0 34,34. Bg6 Qf8 35. Bxe8 Qxe8 36. bxc4 Qxa4 37. Qxe6+ Kh7 38. Qxb6 Bc6
+trial-baseline-3,6,69,g6e8,334,g6e8,282,4r1k1/1b1q2p1/pp2pbBp/8/P1p3Q1/1P5P/6P1/2B1R2K w - - 2 35,35. Bxe8 Qxe8 36. bxc4 Qxa4 37. Qxe6+ Kh7 38. Qxb6 Qd7 39. Kh2 a5
+trial-baseline-3,6,71,e1e6,203,b3c4,362,4q1k1/1b4p1/pp2pb1p/8/P1p3Q1/1P5P/6P1/2B1R2K w - - 0 36,36. bxc4 Qxa4 37. Qxe6+ Kh7 38. Qf5+ Kg8 39. Bxh6 Qc6 40. Qg6 Qxg2+
+trial-baseline-3,6,73,g4g6,192,g4e2,197,3q2k1/1b4p1/pp2Rb1p/8/P1p3Q1/1P5P/6P1/2B4K w - - 1 37,37. Qe2 Qd7 38. bxc4 Bc6 39. Bf4 Kf7 40. Rd6 Qxh3+ 41. Kg1 Qf5
+trial-baseline-3,6,75,b3c4,209,g6g3,229,3q2k1/6p1/ppb1RbQp/8/P1p5/1P5P/6P1/2B4K w - - 3 38,38. Qg3 Qd1+ 39. Kh2 Bd4 40. Be3 Bxe3 41. Rxe3 cxb3 42. Rd3 Qf1
+trial-baseline-3,6,77,h1h2,170,h1h2,175,6k1/6p1/ppb1RbQp/8/P1P5/7P/6P1/2Bq3K w - - 1 39,39. Kh2 Qd4 40. Qg3 Kf7 41. Re1 Qxc4 42. Bf4 Qxa4 43. Be5 Qh4
+trial-baseline-3,6,79,g6g3,166,g6g3,193,6k1/6p1/ppb1RbQp/8/P1Pq4/7P/6PK/2B5 w - - 3 40,40. Qg3 Kf7 41. Re1 Qxc4 42. Bf4 b5 43. Be5 Qh4 44. Bxf6 Qxg3+
+trial-baseline-3,6,81,e6e1,185,e6e1,165,8/5kp1/ppb1Rb1p/8/P1Pq4/6QP/6PK/2B5 w - - 5 41,41. Re1 Qxc4 42. Bf4 Bxa4 43. Be5 Qh4 44. Qxh4 Bxh4 45. Re4 Bf6
+trial-baseline-3,6,83,g3f2,161,c1e3,199,8/5kp1/ppb2b1p/8/P1P5/2q3QP/6PK/2B1R3 w - - 7 42,42. Be3 Kg8 43. Rc1 Qb2 44. Qf2 Bxa4 45. Kh1 Qa3 46. Rb1 Qd3
+trial-baseline-0,9,53,h4g2,108,h4g2,112,r5k1/2pb1q2/2p1pp1p/2P3p1/1pQP2PN/rP5P/P2RRP2/6K1 w - - 0 27,27. Ng2 Qh7 28. Kh2 h5 29. f3 Rb8 30. Ne1 Kf7 31. Nd3 Raa8
+trial-baseline-0,9,55,f2f4,116,f2f4,108,r5k1/2pb1q2/2p1pp2/2P3pp/1pQP2P1/rP5P/P2RRPN1/6K1 w - - 0 28,28. f4 hxg4 29. hxg4 e5 30. Qxf7+ Kxf7 31. fxg5 Rg8 32. dxe5 Bxg4
+trial-baseline-0,9,57,h3g4,94,h3g4,108,r5k1/2pb1q2/2p1pp2/2P3p1/1pQP1Pp1/rP5P/P2RR1N1/6K1 w - - 0 29,29. hxg4 e5 30. Qxf7+ Kxf7 31. fxg5 Rg8 32. Rf2 Rxg5 33. dxe5 Bxg4

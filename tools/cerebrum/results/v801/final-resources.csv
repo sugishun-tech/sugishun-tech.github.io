@@ -1,0 +1,13 @@
+binary,run,ready_ms,peak_rss_kib
+../final/cerebrum,0,93.47,238008
+../baseline/cerebrum,0,50.27,238000
+./cerebrum,0,41.5,154956
+./cerebrum,1,71.14,150848
+../baseline/cerebrum,1,70.43,237992
+../final/cerebrum,1,46.75,238032
+../final/cerebrum,2,58.44,238036
+../baseline/cerebrum,2,47.98,237968
+./cerebrum,2,52.91,153044
+./cerebrum,3,55.32,152516
+../baseline/cerebrum,3,65.75,238000
+../final/cerebrum,3,56.58,238036

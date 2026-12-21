@@ -1,0 +1,10 @@
+--- a/engine/search.cpp
++++ b/engine/search.cpp
+@@ -148 +148,6 @@
+-            score = -visit(child, ply+1, next_depth, -alpha-1, -alpha, branch);
++            bool reduce = ply && i >= 4 && depth >= 3 && !checked && !b.capture(m)
++                       && !m.promo() && !child.check() && killer[ply] != m;
++            stats.reduced += reduce;
++            score = -visit(child, ply+1, next_depth-reduce, -alpha-1, -alpha, branch);
++            if (!aborted && reduce && score > alpha)
++                score = -visit(child, ply+1, next_depth, -alpha-1, -alpha, branch);

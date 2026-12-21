@@ -1,0 +1,13 @@
+--- a/src/search.c
++++ b/src/search.c
+@@ -1550,6 +1550,10 @@
+              - ss->statScore / PARAM(LMRHistory);
+         }
+       }
++      // Test defensive quiet moves more deeply when still in reach
++      // of equality. Leave captures and forced mate scores alone.
++      if (rootNode && !captureOrPromotion && alpha < 0 && alpha > -PawnValueEg && r > 1)
++        --r;
+       Depth d = clamp(newDepth - r, 1, newDepth + (r < -1 && moveCount <= 5 && ss->ply < 2 * pos->rootDepth));
+
+       value = -search_NonPV(pos, ss+1, -(alpha+1), d, 1);

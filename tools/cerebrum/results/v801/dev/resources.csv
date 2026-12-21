@@ -1,0 +1,9 @@
+binary,run,ready_ms,peak_rss_kib
+../P/cerebrum,0,71.77,152616
+../baseline/cerebrum,0,88.74,238020
+../baseline/cerebrum,1,50.57,238016
+../P/cerebrum,1,115.2,149420
+../P/cerebrum,2,58.1,150736
+../baseline/cerebrum,2,141.95,238024
+../baseline/cerebrum,3,119.76,237948
+../P/cerebrum,3,55.05,152296

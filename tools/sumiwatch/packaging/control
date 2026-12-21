@@ -1,0 +1,9 @@
+Package: sumiwatch
+Version: 1.0.0
+Architecture: all
+Section: admin
+Priority: optional
+Maintainer: Sumiwatch local package <root@localhost>
+Depends: python3 (>= 3.11), systemd, adduser
+Description: local process, file integrity and socket anomaly monitor
+ Bounded offline host monitoring with no enforcement actions.

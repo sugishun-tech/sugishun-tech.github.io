@@ -1,0 +1,107 @@
+{
+  "settings": {
+    "engine": "../baseline/cerebrum-native",
+    "baseline": "../sf",
+    "arg_a": [],
+    "set_a": [
+      "MultiPV=1",
+      "Skill Level=20",
+      "UCI_LimitStrength=false"
+    ],
+    "arg_b": [],
+    "set_b": [
+      "MultiPV=1",
+      "Skill Level=20",
+      "UCI_LimitStrength=false"
+    ],
+    "games": 12,
+    "threads": 1,
+    "hash": 256,
+    "jobs": 1,
+    "cpus": [
+      7,
+      6
+    ],
+    "nodes": null,
+    "tc": "1+0.01",
+    "time_ratio": 1.0,
+    "max_plies": 20000,
+    "suite": "results/v801/dev/v3-3.txt",
+    "pairs_unique": true,
+    "seed": 80131,
+    "out": "results/v801/trial-baseline-3",
+    "sprt": null,
+    "force": false,
+    "reuse_processes": true
+  },
+  "chess_version": "2.0.0",
+  "sha256_a": "9d978fcdb39598e236080785216f0d147bc5a1299f6935110861be48bc5efcab",
+  "sha256_b": "0f83d24cc46d2c66c60f16001af5444873bc112b7d028594513426894c12da19",
+  "sha256_openings": "97201fd818645380e9f5db65b28606a5e810e92037744a0eec623e0fd249ae32",
+  "opening_count": 6,
+  "sampling": "fixed without replacement",
+  "pairs": 6,
+  "pentanomial": [
+    0,
+    2,
+    3,
+    1,
+    0
+  ],
+  "score": 0.4583333333333333,
+  "elo": -29.020266859444714,
+  "score_ci95": [
+    0.06268444498412347,
+    0.90180744343126
+  ],
+  "elo_ci95": [
+    -469.89041576259484,
+    385.2140992092033
+  ],
+  "pair_variance": 0.035416666666666666,
+  "wins": 2,
+  "draws": 7,
+  "losses": 3,
+  "terminations": {
+    "threefold_repetition": 3,
+    "checkmate": 5,
+    "stalemate": 1,
+    "insufficient_material": 3
+  },
+  "engines": {
+    "A": {
+      "moves": 774,
+      "infos": 774,
+      "ms": 16681.76044298616,
+      "depth": 8638,
+      "nps": 350268097,
+      "nodes": 6133856,
+      "faults": 0,
+      "timeouts": 0,
+      "failures": 0,
+      "illegal": 0,
+      "name": "Cerebrum 0.8.0 64 BMI2",
+      "mean_depth": 11.160206718346254,
+      "mean_nps": 452542.76098191214,
+      "mean_ms": 21.55266207104155
+    },
+    "B": {
+      "moves": 776,
+      "infos": 776,
+      "ms": 16267.459875004533,
+      "depth": 9052,
+      "nps": 431273357,
+      "nodes": 6522203,
+      "faults": 0,
+      "timeouts": 0,
+      "failures": 0,
+      "illegal": 0,
+      "name": "Stockfish 19",
+      "mean_depth": 11.664948453608247,
+      "mean_nps": 555764.6353092784,
+      "mean_ms": 20.963221488407903
+    }
+  },
+  "distinct_openings": 6,
+  "finished": true
+}

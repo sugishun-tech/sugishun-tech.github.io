@@ -1,0 +1,63 @@
+Cerebrum 0.8.1 64: 19 UCI options
+OK exact single-thread node budgets in 20 searches
+OK capture underpromotion at the horizon and interrupted root depth
+OK defended contact check and smothered mate, both colors
+OK queen sacrifice, smothered mate and checking knight fork in both orientations
+OK 9 independent tactical decisions from wins and losses
+OK 12 mates within 8 nodes and root move restrictions
+OK pinned piece stalemates, mate on halfmove 100, KPK corner draws
+OK draw claims at the horizon, clock-specific TT entries and mate precedence
+OK 36 unique shortest KQvK moves and complete legal mating lines
+OK 3 MultiPV searches with legal continuations
+PASS
+Cerebrum 0.8.1 64: 19 UCI options
+OK position rollback, replay ring, repetition, promotion and castles
+OK KQvK, KRvK and KPK draw replies for both colors, bench current history
+OK 12 impossible FENs rejected, 6 genuine checks accepted
+OK live Chess960 castling notation for both wings and colors
+OK invalid go arguments, mixed-case options and rejected option values
+OK infinite and ponder lifecycle, single-command mode terminates
+Cerebrum 0.8.1 64 stderr:
+Position: 1/1 (6k1/8/8/8/Q7/8/8/1K6 b - - 7 4)
+
+===========================
+Total time (ms) : 6
+Nodes searched  : 6
+Nodes/second    : 1000
+
+PASS
+python-chess 2.0.0, seed 2026, random 24, all960 False
+Cerebrum 0.8.1 64: 19 UCI options
+OK perft: 36 python-chess divide comparisons (208144 leaf nodes), start/5, kiwipete/4
+OK tactics: rook mate, en passant mate, knight underpromotion mate, queen capture
+OK terminal & draw scores: mate, stalemate, 100/150 halfmoves, third occurrence
+OK nodestime depth, movetime and pinned-pawn stalemate
+OK Chess960: stationary king, swapping rook and king, black castle
+OK UCI: MultiPV, limits, searchmoves, 8 stop/ponder cycles, WDL tested
+PASS
+Cerebrum 0.8.1 64: 19 UCI options
+OK Chess960 king/rook paths and legal replies in 140 positions
+OK file-specific Chess960 rights and incremental key
+OK halfmove clock 255→256 and four insufficient material cases
+OK independent WDL fallback after DTZ load failure
+OK WDL/DTZ root draws, third occurrence, mate on halfmove 100 and wrong material
+Cerebrum 0.8.1 64 stderr: Invalid table header or material: KQvK.rtbw
+
+Cerebrum 0.8.1 64: 19 UCI options
+OK FEN, d, flip, key consistency: 83 positions
+OK EP key difference only for legal captures
+OK malformed inputs: 71 FEN, 7 go, 3 setoption, recovery
+OK EOF during go infinite
+PASS
+Cerebrum 0.8.1 64: 19 UCI options
+OK delayed bestmove after limits and mate, CLI searches
+OK interrupted and one-node PVs across 1, 2, 4 workers
+OK timed forced moves, mates and explicit analysis limits
+OK synthetic clock below time reserve, explicit node cap retained
+OK separate white/black clocks, increments only on played turns
+OK decoded 614 legal moves across 28 positions and rejected invalid moves
+PASS
+Cerebrum 0.8.0 64: 19 UCI options
+Cerebrum 0.8.1 64: 19 UCI options
+clock: 256 distinct cases, nonzero scores 193 -> 0
+cycle: 256 distinct cases, nonzero scores 209 -> 0

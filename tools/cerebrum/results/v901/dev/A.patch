@@ -1,0 +1,16 @@
+--- a/engine/search.cpp
++++ b/engine/search.cpp
+@@ -148 +148,12 @@
+-            score = -visit(child, ply+1, next_depth, -alpha-1, -alpha, branch);
++            // Probe late quiets cheaply. Never reduce at root, in check,
++            // on check, on a promotion, on a capture or near a move claim.
++            int saved = 0;
++            if (ply && depth >= 3 && i >= 3 && !checked && !b.capture(m)
++                && !m.promo() && killer[ply] != m && !child.check()
++                && b.halfmove < 98 && !can_claim) {
++                saved = 1 + (depth >= 5 && i >= 10);
++                ++stats.reduced;
++            }
++            score = -visit(child, ply+1, next_depth-saved, -alpha-1, -alpha, branch);
++            if (!aborted && saved && score > alpha)
++                score = -visit(child, ply+1, next_depth, -alpha-1, -alpha, branch);

@@ -1,0 +1,29 @@
+--- a/src/search.c
++++ b/src/search.c
+@@ -1473,6 +1473,7 @@
+     // Only include a root that already occurred earlier when checking repetition.
+     if (rootNode) pos->st[-1].key ^= pos->rootKeyFlip;
+
++    int tried = newDepth;
+     // Step 16. Late moves reduction / extension (LMR)
+     // We use various heuristics for the children of a node after the first
+     // child has been searched. In general we would like to reduce them, but
+@@ -1552,6 +1553,7 @@
+       }
+       Depth d = clamp(newDepth - r, 1, newDepth + (r < -1 && moveCount <= 5 && ss->ply < 2 * pos->rootDepth));
+
++      tried = d;
+       value = -search_NonPV(pos, ss+1, -(alpha+1), d, 1);
+
+       if (PARAM(DynamicLMR) && value > alpha && d < newDepth && abs(bestValue) < VALUE_KNOWN_WIN) {
+@@ -1613,6 +1615,10 @@
+           break;
+         }
+
++      char name[16];
++      printf("info string trace %d %d %s %d %d %d %d %d %d %llu\n", pos->rootDepth,
++             moveCount, uci_move(name,move,is_chess960()), depth, tried, newDepth,
++             doFullDepthSearch, alpha, value, (unsigned long long)(load_rlx(pos->nodes)-before));
+       rm->effort += load_rlx(pos->nodes) - before;
+       // PV move or new best move ?
+       if (moveCount == 1 || value > alpha) {

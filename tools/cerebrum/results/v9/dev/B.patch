@@ -1,0 +1,6 @@
+--- a/engine/search.cpp
++++ b/engine/search.cpp
+@@ -143,0 +144,3 @@
++        // A single checking extension in the last layer of a forcing line.
++        if (depth == 1 && !checked && child.check() && ply < stats.depth + 2)
++            ++next_depth;

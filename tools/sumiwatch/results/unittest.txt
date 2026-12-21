@@ -1,0 +1,51 @@
+test_audit (test_core.Linux.test_audit) ... ok
+test_cn (test_core.Linux.test_cn) ... ok
+test_diag (test_core.Linux.test_diag) ... ok
+test_fuzz (test_core.Linux.test_fuzz) ... ok
+test_inotify (test_core.Linux.test_inotify) ... ok
+test_inotify_fallback (test_core.Linux.test_inotify_fallback) ... ok
+test_pid_reuse (test_core.Linux.test_pid_reuse) ... ok
+test_sock (test_core.Linux.test_sock) ... ok
+test_stat (test_core.Linux.test_stat) ... ok
+test_symlink_and_fifo (test_core.Linux.test_symlink_and_fifo) ... ok
+test_tail_rotation (test_core.Linux.test_tail_rotation) ... ok
+test_binary_modified (test_core.Rules.test_binary_modified) ... ok
+test_caps (test_core.Rules.test_caps) ... ok
+test_chain (test_core.Rules.test_chain) ... ok
+test_dedup_and_allow (test_core.Rules.test_dedup_and_allow) ... ok
+test_dns (test_core.Rules.test_dns) ... ok
+test_docker_bridge (test_core.Rules.test_docker_bridge) ... ok
+test_healthy_browsing_unknown_not_alert (test_core.Rules.test_healthy_browsing_unknown_not_alert) ... ok
+test_no_correlation_after_window_or_reuse (test_core.Rules.test_no_correlation_after_window_or_reuse) ... ok
+test_package (test_core.Rules.test_package) ... ok
+test_periodic (test_core.Rules.test_periodic) ... ok
+test_policy (test_core.Rules.test_policy) ... ok
+test_privilege (test_core.Rules.test_privilege) ... ok
+test_scan (test_core.Rules.test_scan) ... ok
+test_volume (test_core.Rules.test_volume) ... ok
+test_vpn (test_core.Rules.test_vpn) ... ok
+test_bad_state (test_core.Store.test_bad_state) ... ok
+test_cache (test_core.Store.test_cache) ... ok
+test_config (test_core.Store.test_config) ... ok
+test_escape (test_core.Store.test_escape) ... ok
+test_exhausted_log (test_core.Store.test_exhausted_log) ... ok
+test_management (test_core.Store.test_management) ... ok
+test_offline (test_core.Store.test_offline) ... ok
+test_rate_clipping (test_core.Store.test_rate_clipping) ... ok
+test_rotation (test_core.Store.test_rotation) ... ok
+test_staging (test_core.Store.test_staging) ... ok
+test_state (test_core.Store.test_state) ... ok
+test_symlink (test_core.Store.test_symlink) ... ok
+test_tail_corrupt (test_core.Store.test_tail_corrupt) ... ok
+test_collector_crash (test_service.Service.test_collector_crash) ... ok
+test_duplicate (test_service.Service.test_duplicate) ... ok
+test_local_rule_cli (test_service.Service.test_local_rule_cli) ... ok
+test_permission (test_service.Service.test_permission) ... ok
+test_restart_integrity (test_service.Service.test_restart_integrity) ... ok
+test_secret_omission (test_service.Service.test_secret_omission) ... ok
+test_stops_and_recovers (test_service.Service.test_stops_and_recovers) ... ok
+
+----------------------------------------------------------------------
+Ran 46 tests in 4.262s
+
+OK

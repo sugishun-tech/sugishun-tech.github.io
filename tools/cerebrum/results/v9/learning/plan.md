@@ -1,0 +1,9 @@
+# L1 experiment design
+
+A local smoke test of the generator and state checks preceded this optimizer plan. No model was fitted during that test.
+
+- Hypothesis. A small adjustment toward the engine's own search estimates could improve quiet-position ordering and reduce validation absolute error. Main risks are self-confirming tactical mistakes, biased random openings and few independent games.
+- Budget. One CPU thread, 48 trajectories, independent MT19937-64 seeds 106157–106204, max 96 plies. A random legal prefix of 12 plies precedes 500 nodes per move. At eligible positions every fourth ply, label using a second search of up to 3,000 nodes, with a separate 16 MiB table. Maximum nominal search budget per run is 5,040,000 nodes. Repetition and 50-move claims stop a game. Truncations have no outcome label.
+- Sampling. Keep non-check positions with a completed label depth of at least two, a quiet non-promotion best move and a target within 1,500 centipawns. Deduplicate on board, side, castling and legal en passant, discarding all repeated keys before fitting. Hold out game IDs divisible by five, including zero. Require complete game IDs and no overlap. No competitor data enters the process.
+- Fit once. Four cyclic sweeps over 64 integer coefficients, each step allowed to move by up to two centipawns, constrained to within 20% of the initial magnitude or one unit for small features. Minimize summed Huber loss at 64 centipawns plus 24 times squared displacement. Keep ties unchanged. The teacher supplies centipawns directly. No win-probability calibration.
+- Report mean and root-mean-square errors on untouched games, compare every inference to independent arithmetic, and check special moves. A lower error is a diagnostic only. Use the parent experiment's predeclared equal-clock promotion rule. Retain hand-set coefficients unless supported by that separate competition. No post-hoc retraining on validation games.

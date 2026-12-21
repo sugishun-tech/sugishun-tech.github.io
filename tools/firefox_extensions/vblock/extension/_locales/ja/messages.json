@@ -1,0 +1,845 @@
+{
+  "extName": {
+    "message": "vBlock"
+  },
+  "extShortDesc": {
+    "message": "Debian の Firefox ESR 用コンテンツブロッカー。uBlock Origin の設定を読み込み可能。"
+  },
+  "dashboardName": {
+    "message": "vBlock — ダッシュボード"
+  },
+  "dashboardUnsavedWarning": {
+    "message": "警告！ 保存していない変更があります"
+  },
+  "dashboardUnsavedWarningStay": {
+    "message": "留まる"
+  },
+  "dashboardUnsavedWarningIgnore": {
+    "message": "無視"
+  },
+  "settingsPageName": {
+    "message": "設定"
+  },
+  "3pPageName": {
+    "message": "フィルターリスト"
+  },
+  "1pPageName": {
+    "message": "マイフィルター"
+  },
+  "rulesPageName": {
+    "message": "マイルール"
+  },
+  "whitelistPageName": {
+    "message": "信頼するサイト"
+  },
+  "shortcutsPageName": {
+    "message": "ショートカットキー"
+  },
+  "statsPageName": {
+    "message": "vBlock — ログ"
+  },
+  "assetViewerPageName": {
+    "message": "vBlock — アセットビューアー"
+  },
+  "advancedSettingsPageName": {
+    "message": "高度な設定"
+  },
+  "popupPowerSwitchInfo": {
+    "message": "クリック: このサイトで vBlock を無効または有効にします。\n\nCtrl+クリック: このページだけで vBlock を無効にします。"
+  },
+  "popupPowerSwitchInfo1": {
+    "message": "クリックするとこのサイトで vBlock を無効にします。\n\nCtrl+クリックでこのページだけで vBlock を無効にします。"
+  },
+  "popupPowerSwitchInfo2": {
+    "message": "クリックするとこのサイトで vBlock を有効にします。"
+  },
+  "popupBlockedRequestPrompt": {
+    "message": "ブロックしたリクエスト数"
+  },
+  "popupBlockedOnThisPagePrompt": {
+    "message": "このページ"
+  },
+  "popupBlockedStats": {
+    "message": "{{count}} 件 ({{percent}} %)"
+  },
+  "popupBlockedSinceInstallPrompt": {
+    "message": "インストールしてから"
+  },
+  "popupOr": {
+    "message": "/"
+  },
+  "popupBlockedOnThisPage_v2": {
+    "message": "このページでのブロック数"
+  },
+  "popupBlockedSinceInstall_v2": {
+    "message": "インストールからのブロック数"
+  },
+  "popupDomainsConnected_v2": {
+    "message": "接続したドメイン数"
+  },
+  "popupTipDashboard": {
+    "message": "ダッシュボードを開く"
+  },
+  "popupTipZapper": {
+    "message": "要素抹消モードに入る"
+  },
+  "popupTipPicker": {
+    "message": "要素選択モードに入る"
+  },
+  "popupTipLog": {
+    "message": "ログを開く"
+  },
+  "popupTipNoPopups": {
+    "message": "このサイトに対するポップアップブロックの有効/無効をすべて切り替えます"
+  },
+  "popupTipNoPopups1": {
+    "message": "クリックするとこのサイトのポップアップをすべてブロックします"
+  },
+  "popupTipNoPopups2": {
+    "message": "クリックするとこのサイトのポップアップをすべてブロックしなくなります"
+  },
+  "popupTipNoLargeMedia": {
+    "message": "このサイトに対する大きなメディア要素のブロックの有効/無効を切り替えます"
+  },
+  "popupTipNoLargeMedia1": {
+    "message": "クリックするとこのサイトの大きなメディア要素をブロックします"
+  },
+  "popupTipNoLargeMedia2": {
+    "message": "クリックするとこのサイトの大きなメディア要素をブロックしなくなります"
+  },
+  "popupTipNoCosmeticFiltering": {
+    "message": "このサイトに対する整形フィルタリングの有効/無効を切り替えます"
+  },
+  "popupTipNoCosmeticFiltering1": {
+    "message": "クリックするとこのサイトでの整形フィルタリングを無効にします"
+  },
+  "popupTipNoCosmeticFiltering2": {
+    "message": "クリックするとこのサイトでの整形フィルタリングを有効にします"
+  },
+  "popupTipNoRemoteFonts": {
+    "message": "このサイトに対するリモートフォントのブロックの有効/無効を切り替えます"
+  },
+  "popupTipNoRemoteFonts1": {
+    "message": "クリックするとこのサイトのリモートフォントをブロックします"
+  },
+  "popupTipNoRemoteFonts2": {
+    "message": "クリックするとこのサイトのリモートフォントをブロックしなくなります"
+  },
+  "popupTipNoScripting1": {
+    "message": "クリックするとこのサイトの JavaScript を無効にします"
+  },
+  "popupTipNoScripting2": {
+    "message": "クリックするとこのサイトの JavaScript は無効にならなくなります"
+  },
+  "popupNoPopups_v2": {
+    "message": "ポップアップウィンドウ"
+  },
+  "popupNoLargeMedia_v2": {
+    "message": "大きなメディア要素"
+  },
+  "popupNoCosmeticFiltering_v2": {
+    "message": "整形フィルタリング"
+  },
+  "popupNoRemoteFonts_v2": {
+    "message": "リモートフォント"
+  },
+  "popupNoScripting_v2": {
+    "message": "JavaScript"
+  },
+  "popupMoreButton_v2": {
+    "message": "さらに表示"
+  },
+  "popupLessButton_v2": {
+    "message": "折りたたむ"
+  },
+  "popupTipGlobalRules": {
+    "message": "グローバルルール: この列のルールはすべてのサイトに適用されます。"
+  },
+  "popupTipLocalRules": {
+    "message": "ローカルルール: この列にあるルールは、現在のサイトのみに適用されます。"
+  },
+  "popupTipSaveRules": {
+    "message": "クリックすると変更を確定します。"
+  },
+  "popupTipRevertRules": {
+    "message": "クリックすると変更を元に戻します。"
+  },
+  "popupAnyRulePrompt": {
+    "message": "すべて"
+  },
+  "popupImageRulePrompt": {
+    "message": "画像"
+  },
+  "popup3pAnyRulePrompt": {
+    "message": "サードパーティ"
+  },
+  "popup3pPassiveRulePrompt": {
+    "message": "サードパーティ CSS/画像"
+  },
+  "popupInlineScriptRulePrompt": {
+    "message": "インラインスクリプト"
+  },
+  "popup1pScriptRulePrompt": {
+    "message": "ファーストパーティスクリプト"
+  },
+  "popup3pScriptRulePrompt": {
+    "message": "サードパーティスクリプト"
+  },
+  "popup3pFrameRulePrompt": {
+    "message": "サードパーティフレーム"
+  },
+  "popupHitDomainCountPrompt": {
+    "message": "接続したドメイン数"
+  },
+  "popupHitDomainCount": {
+    "message": "{{count}} 件 ({{total}} 件中)"
+  },
+  "popupVersion": {
+    "message": "バージョン"
+  },
+  "popup3pScriptFilter": {
+    "message": "スクリプト"
+  },
+  "popup3pFrameFilter": {
+    "message": "フレーム"
+  },
+  "pickerCreate": {
+    "message": "作成"
+  },
+  "pickerPick": {
+    "message": "選択"
+  },
+  "pickerQuit": {
+    "message": "終了"
+  },
+  "pickerPreview": {
+    "message": "プレビュー"
+  },
+  "pickerNetFilters": {
+    "message": "ネットワークフィルター"
+  },
+  "pickerCosmeticFilters": {
+    "message": "整形フィルター"
+  },
+  "pickerCosmeticFiltersHint": {
+    "message": "クリック、Ctrl+クリック"
+  },
+  "pickerContextMenuEntry": {
+    "message": "要素をブロック..."
+  },
+  "settingsCollapseBlockedPrompt": {
+    "message": "ブロックした要素のプレースホルダーを非表示にする"
+  },
+  "settingsIconBadgePrompt": {
+    "message": "ブロックしたリクエストの数をアイコンに表示する"
+  },
+  "settingsTooltipsPrompt": {
+    "message": "ツールチップを無効にする"
+  },
+  "settingsContextMenuPrompt": {
+    "message": "状況に合わせてコンテキストメニューを活用する"
+  },
+  "settingsColorBlindPrompt": {
+    "message": "色覚多様性に配慮した色を使用する"
+  },
+  "settingsAppearance": {
+    "message": "外観"
+  },
+  "settingsThemeLabel": {
+    "message": "テーマ"
+  },
+  "settingsThemeAccent0Label": {
+    "message": "カスタムアクセントカラー"
+  },
+  "settingsAdvancedUserPrompt": {
+    "message": "私は上級者です"
+  },
+  "settingsPrefetchingDisabledPrompt": {
+    "message": "先読み機能を無効にする (ブロックしているネットワークリクエストへの接続を完全に防ぐため)"
+  },
+  "settingsHyperlinkAuditingDisabledPrompt": {
+    "message": "ハイパーリンクの監査を無効にする"
+  },
+  "settingsWebRTCIPAddressHiddenPrompt": {
+    "message": "WebRTC によるローカル IP アドレスの漏洩を防ぐ"
+  },
+  "settingPerSiteSwitchGroup": {
+    "message": "既定の動作"
+  },
+  "settingPerSiteSwitchGroupSynopsis": {
+    "message": "以下の既定の動作はサイトごとに上書きできます"
+  },
+  "settingsNoCosmeticFilteringPrompt": {
+    "message": "整形フィルタリングを無効にする"
+  },
+  "settingsNoLargeMediaPrompt": {
+    "message": "{{input}} KB より大きいメディア要素をブロックする"
+  },
+  "settingsNoRemoteFontsPrompt": {
+    "message": "リモートフォントをブロックする"
+  },
+  "settingsNoScriptingPrompt": {
+    "message": "JavaScript を無効にする"
+  },
+  "settingsNoCSPReportsPrompt": {
+    "message": "CSP レポートをブロックする"
+  },
+  "settingsUncloakCnamePrompt": {
+    "message": "CNAME を調べるため Firefox で追加の DNS 問い合わせを行う"
+  },
+  "settingsAdvanced": {
+    "message": "高度な設定"
+  },
+  "settingsAdvancedSynopsis": {
+    "message": "技術に詳しいユーザーのみを対象にした機能です"
+  },
+  "settingsAdvancedUserSettings": {
+    "message": "高度な設定"
+  },
+  "settingsLastRestorePrompt": {
+    "message": "前回の復元:"
+  },
+  "settingsLastBackupPrompt": {
+    "message": "前回のバックアップ:"
+  },
+  "3pListsOfBlockedHostsPrompt": {
+    "message": "{{netFilterCount}} 件のネットワークフィルター ＋ {{cosmeticFilterCount}} 件の整形フィルター:"
+  },
+  "3pListsOfBlockedHostsPerListStats": {
+    "message": "{{total}} 件中 {{used}} 件使用"
+  },
+  "3pAutoUpdatePrompt1": {
+    "message": "フィルターリストを自動更新する"
+  },
+  "3pUpdateNow": {
+    "message": "今すぐ更新"
+  },
+  "3pPurgeAll": {
+    "message": "キャッシュをすべて削除"
+  },
+  "3pParseAllABPHideFiltersPrompt1": {
+    "message": "整形フィルターを解析して適用する"
+  },
+  "3pParseAllABPHideFiltersInfo": {
+    "message": "整形フィルターは、ネットワークリクエストに基づいたフィルタリングエンジンではブロックできない、邪魔とみなされる視覚的要素をウェブページ上から隠すという機能を果たします。"
+  },
+  "3pIgnoreGenericCosmeticFilters": {
+    "message": "汎用整形フィルターを無視する"
+  },
+  "3pIgnoreGenericCosmeticFiltersInfo": {
+    "message": "汎用整形フィルターとは、すべてのウェブサイトに適用することを目的とした整形フィルターです。このオプションを有効にすると、汎用整形フィルターを処理する結果としてウェブページに加わる、メモリーと CPU のオーバーヘッドが削減されます。\n\n性能の低い端末ではこのオプションを有効にすることをお勧めします。"
+  },
+  "3pSuspendUntilListsAreLoaded": {
+    "message": "フィルターリストをすべて読み込むまで、ネットワークアクティビティを停止する"
+  },
+  "3pListsOfBlockedHostsHeader": {
+    "message": "ブロックしたホストの一覧"
+  },
+  "3pApplyChanges": {
+    "message": "変更を適用"
+  },
+  "3pGroupDefault": {
+    "message": "内製"
+  },
+  "3pGroupAds": {
+    "message": "広告"
+  },
+  "3pGroupPrivacy": {
+    "message": "プライバシー"
+  },
+  "3pGroupMalware": {
+    "message": "マルウェアからの保護、セキュリティ"
+  },
+  "3pGroupSocial": {
+    "message": "SNS ウィジェット"
+  },
+  "3pGroupCookies": {
+    "message": "クッキー通知"
+  },
+  "3pGroupAnnoyances": {
+    "message": "迷惑系"
+  },
+  "3pGroupMultipurpose": {
+    "message": "多目的"
+  },
+  "3pGroupRegions": {
+    "message": "地域・言語"
+  },
+  "3pGroupCustom": {
+    "message": "カスタム"
+  },
+  "3pImport": {
+    "message": "インポート..."
+  },
+  "3pExternalListsHint": {
+    "message": "1 行につき 1 つの URL です。無効な URL はそのまま無視されます。"
+  },
+  "3pExternalListObsolete": {
+    "message": "期限切れです。"
+  },
+  "3pViewContent": {
+    "message": "中身を表示します"
+  },
+  "3pLastUpdate": {
+    "message": "最終更新: {{ago}}。\nクリックすると強制的に更新できます。"
+  },
+  "3pUpdating": {
+    "message": "更新中..."
+  },
+  "3pNetworkError": {
+    "message": "ネットワークエラーが発生したため、リソースを更新できませんでした。"
+  },
+  "1pTrustWarning": {
+    "message": "信頼できないソースからフィルターを追加しないでください。"
+  },
+  "1pEnableMyFiltersLabel": {
+    "message": "自分のカスタムフィルターを有効化"
+  },
+  "1pTrustMyFiltersLabel": {
+    "message": "信頼が必要なカスタムフィルターを許可する"
+  },
+  "1pImport": {
+    "message": "インポートと追加"
+  },
+  "1pExport": {
+    "message": "エクスポート"
+  },
+  "1pExportFilename": {
+    "message": "my-vblock-static-filters_{{datetime}}.txt"
+  },
+  "1pApplyChanges": {
+    "message": "変更を適用"
+  },
+  "rulesPermanentHeader": {
+    "message": "永続ルール"
+  },
+  "rulesTemporaryHeader": {
+    "message": "一時ルール"
+  },
+  "rulesRevert": {
+    "message": "元に戻す"
+  },
+  "rulesCommit": {
+    "message": "確定"
+  },
+  "rulesEdit": {
+    "message": "編集"
+  },
+  "rulesEditSave": {
+    "message": "保存"
+  },
+  "rulesEditDiscard": {
+    "message": "破棄"
+  },
+  "rulesImport": {
+    "message": "ファイルからインポート..."
+  },
+  "rulesExport": {
+    "message": "ファイルへエクスポート"
+  },
+  "rulesDefaultFileName": {
+    "message": "my-vblock-dynamic-rules_{{datetime}}.txt"
+  },
+  "rulesHint": {
+    "message": "動的フィルタリングルールの一覧です。"
+  },
+  "rulesFormatHint": {
+    "message": "ルールの構文: <code>発信源 通信先 タイプ アクション</code> (<a href='https://github.com/gorhill/uBlock/wiki/Dynamic-filtering:-rule-syntax'>詳しい解説</a>)"
+  },
+  "rulesSort": {
+    "message": "並べ替え:"
+  },
+  "rulesSortByType": {
+    "message": "ルールの種類"
+  },
+  "rulesSortBySource": {
+    "message": "発信源"
+  },
+  "rulesSortByDestination": {
+    "message": "通信先"
+  },
+  "whitelistPrompt": {
+    "message": "[信頼するサイト] では vBlock を無効にするウェブページを指定します。1 行につき 1 つです。"
+  },
+  "whitelistImport": {
+    "message": "インポートと追加"
+  },
+  "whitelistExport": {
+    "message": "エクスポート"
+  },
+  "whitelistExportFilename": {
+    "message": "my-vblock-trusted-sites_{{datetime}}.txt"
+  },
+  "whitelistApply": {
+    "message": "変更を適用"
+  },
+  "logRequestsHeaderType": {
+    "message": "タイプ"
+  },
+  "logRequestsHeaderDomain": {
+    "message": "ドメイン"
+  },
+  "logRequestsHeaderURL": {
+    "message": "URL"
+  },
+  "logRequestsHeaderFilter": {
+    "message": "フィルター"
+  },
+  "logAll": {
+    "message": "すべて"
+  },
+  "logBehindTheScene": {
+    "message": "バックグラウンド通信"
+  },
+  "loggerCurrentTab": {
+    "message": "現在のタブ"
+  },
+  "loggerReloadTip": {
+    "message": "タブを再読み込みします"
+  },
+  "loggerDomInspectorTip": {
+    "message": "DOM インスペクターの表示/非表示を切り替えます"
+  },
+  "loggerPopupPanelTip": {
+    "message": "ポップアップパネルの表示/非表示を切り替えます"
+  },
+  "loggerInfoTip": {
+    "message": "uBlock Origin wiki: ログ"
+  },
+  "loggerClearTip": {
+    "message": "ログを消去します"
+  },
+  "loggerPauseTip": {
+    "message": "ログの出力を中断します (以後のデータはすべて破棄)"
+  },
+  "loggerUnpauseTip": {
+    "message": "ログの出力を再開します"
+  },
+  "loggerRowFiltererButtonTip": {
+    "message": "ログの絞り込みの有効/無効を切り替えます"
+  },
+  "logFilterPrompt": {
+    "message": "出力するログを絞り込む"
+  },
+  "loggerRowFiltererBuiltinTip": {
+    "message": "ログ絞り込みオプション"
+  },
+  "loggerRowFiltererBuiltinNot": {
+    "message": "除外"
+  },
+  "loggerRowFiltererBuiltinEventful": {
+    "message": "フィルタリングした"
+  },
+  "loggerRowFiltererBuiltinBlocked": {
+    "message": "ブロックした"
+  },
+  "loggerRowFiltererBuiltinAllowed": {
+    "message": "許可した"
+  },
+  "loggerRowFiltererBuiltinModified": {
+    "message": "変更した"
+  },
+  "loggerRowFiltererBuiltin1p": {
+    "message": "ファーストパーティ"
+  },
+  "loggerRowFiltererBuiltin3p": {
+    "message": "サードパーティ"
+  },
+  "loggerEntryDetailsHeader": {
+    "message": "詳細"
+  },
+  "loggerEntryDetailsFilter": {
+    "message": "フィルター"
+  },
+  "loggerEntryDetailsFilterList": {
+    "message": "フィルターリスト"
+  },
+  "loggerEntryDetailsRule": {
+    "message": "ルール"
+  },
+  "loggerEntryDetailsContext": {
+    "message": "コンテキスト"
+  },
+  "loggerEntryDetailsRootContext": {
+    "message": "ルートコンテキスト"
+  },
+  "loggerEntryDetailsPartyness": {
+    "message": "パーティ種別"
+  },
+  "loggerEntryDetailsType": {
+    "message": "タイプ"
+  },
+  "loggerEntryDetailsURL": {
+    "message": "URL"
+  },
+  "loggerURLFilteringHeader": {
+    "message": "URL ルール"
+  },
+  "loggerURLFilteringContextLabel": {
+    "message": "コンテキスト:"
+  },
+  "loggerURLFilteringTypeLabel": {
+    "message": "タイプ:"
+  },
+  "loggerStaticFilteringHeader": {
+    "message": "静的フィルター"
+  },
+  "loggerStaticFilteringSentence": {
+    "message": "一致する例外フィルター {{importance}}{{br}}{{url}} に URL アドレスが一致し{{br}}{{origin}} 発信された{{br}}{{type}} のネットワークリクエストを {{action}} する。"
+  },
+  "loggerStaticFilteringSentencePartBlock": {
+    "message": "ブロック"
+  },
+  "loggerStaticFilteringSentencePartAllow": {
+    "message": "許可"
+  },
+  "loggerStaticFilteringSentencePartType": {
+    "message": "タイプ “{{type}}”"
+  },
+  "loggerStaticFilteringSentencePartAnyType": {
+    "message": "任意のタイプ"
+  },
+  "loggerStaticFilteringSentencePartOrigin": {
+    "message": "“{{origin}}” から"
+  },
+  "loggerStaticFilteringSentencePartAnyOrigin": {
+    "message": "任意のサイトから"
+  },
+  "loggerStaticFilteringSentencePartNotImportant": {
+    "message": "がない場合"
+  },
+  "loggerStaticFilteringSentencePartImportant": {
+    "message": "に関係なく"
+  },
+  "loggerStaticFilteringFinderSentence1": {
+    "message": "この静的フィルター <code>{{filter}}</code> を含むフィルターリスト:"
+  },
+  "loggerStaticFilteringFinderSentence2": {
+    "message": "この静的フィルターは現在有効なフィルターリストのどれにも含まれていません"
+  },
+  "loggerSettingDiscardPrompt": {
+    "message": "以下の 3 つの条件から 1 つでも外れたログは自動的に破棄されます:"
+  },
+  "loggerSettingPerEntryMaxAge": {
+    "message": "過去 {{input}} 分間のログを保持する"
+  },
+  "loggerSettingPerTabMaxLoads": {
+    "message": "1 つのタブにつき最大 {{input}} ページの読み込みを保持する"
+  },
+  "loggerSettingPerTabMaxEntries": {
+    "message": "1 つのタブにつき最大 {{input}} 件のログを保持する"
+  },
+  "loggerSettingPerEntryLineCount": {
+    "message": "展開表示モードではログ 1 件につき {{input}} 行で表示する"
+  },
+  "loggerSettingHideColumnsPrompt": {
+    "message": "非表示にする列:"
+  },
+  "loggerSettingHideColumnTime": {
+    "message": "{{input}} 時刻"
+  },
+  "loggerSettingHideColumnFilter": {
+    "message": "{{input}} フィルター/ルール"
+  },
+  "loggerSettingHideColumnContext": {
+    "message": "{{input}} コンテキスト"
+  },
+  "loggerSettingHideColumnPartyness": {
+    "message": "{{input}} パーティ種別"
+  },
+  "loggerExportFormatList": {
+    "message": "リスト形式"
+  },
+  "loggerExportFormatTable": {
+    "message": "表形式"
+  },
+  "loggerExportEncodePlain": {
+    "message": "テキスト形式"
+  },
+  "loggerExportEncodeMarkdown": {
+    "message": "Markdown 形式"
+  },
+  "aboutBackupDataButton": {
+    "message": "ファイルにバックアップ..."
+  },
+  "aboutBackupFilename": {
+    "message": "my-vblock-backup_{{datetime}}.txt"
+  },
+  "aboutRestoreDataButton": {
+    "message": "バックアップから復元（uBlock Origin 対応）"
+  },
+  "aboutResetDataButton": {
+    "message": "初期設定にリセット..."
+  },
+  "aboutRestoreDataConfirm": {
+    "message": "すべての設定を {{time}} にバックアップしたデータを使用して上書きした後、vBlock が再起動します。\n\nバックアップデータを使用して既存の設定をすべて上書きしますか？"
+  },
+  "aboutRestoreDataError": {
+    "message": "データが無効、または読み込みができませんでした"
+  },
+  "aboutResetDataConfirm": {
+    "message": "すべての設定を削除した後、vBlock が再起動します。\n\nvBlock を初期設定にリセットしますか？"
+  },
+  "errorCantConnectTo": {
+    "message": "ネットワークエラー: {{msg}}"
+  },
+  "elapsedOneMinuteAgo": {
+    "message": "1 分前"
+  },
+  "elapsedManyMinutesAgo": {
+    "message": "{{value}} 分前"
+  },
+  "elapsedOneHourAgo": {
+    "message": "1 時間前"
+  },
+  "elapsedManyHoursAgo": {
+    "message": "{{value}} 時間前"
+  },
+  "elapsedOneDayAgo": {
+    "message": "1 日前"
+  },
+  "elapsedManyDaysAgo": {
+    "message": "{{value}} 日前"
+  },
+  "showDashboardButton": {
+    "message": "ダッシュボードを表示"
+  },
+  "showNetworkLogButton": {
+    "message": "ログを表示"
+  },
+  "fennecMenuItemBlockingOff": {
+    "message": "オフ"
+  },
+  "docblockedTitle": {
+    "message": "ブロックしたページ"
+  },
+  "docblockedPrompt1": {
+    "message": "vBlock は、 以下のサイトの読み込みを防止しました:"
+  },
+  "docblockedPrompt2": {
+    "message": "以下のフィルターと一致したためです:"
+  },
+  "docblockedNoParamsPrompt": {
+    "message": "パラメーターなし"
+  },
+  "docblockedFoundIn": {
+    "message": "このフィルターを含むフィルターリスト:"
+  },
+  "docblockedBack": {
+    "message": "戻る"
+  },
+  "docblockedClose": {
+    "message": "このウィンドウを閉じる"
+  },
+  "docblockedDontWarn": {
+    "message": "今後このサイトに関する警告を表示しない"
+  },
+  "docblockedProceed": {
+    "message": "{{hostname}} への厳格なブロッキングを無効にする"
+  },
+  "docblockedDisableTemporary": {
+    "message": "一時的"
+  },
+  "docblockedDisablePermanent": {
+    "message": "永続的"
+  },
+  "docblockedDisable": {
+    "message": "続行する"
+  },
+  "docblockedRedirectPrompt": {
+    "message": "ブロックしたページは別のサイトへリダイレクトしようとしています。続行すると次の URL へ移動します: {{url}}"
+  },
+  "docblockedReasonLabel": {
+    "message": "理由:"
+  },
+  "docblockedReasonMalicious": {
+    "message": "悪意のある"
+  },
+  "docblockedReasonTracker": {
+    "message": "トラッカー"
+  },
+  "docblockedReasonDisreputable": {
+    "message": "悪い評判"
+  },
+  "advancedSettingsWarning": {
+    "message": "警告！ 以下の高度な設定の変更は自己責任で行ってください。"
+  },
+  "genericSubmit": {
+    "message": "送信"
+  },
+  "genericApplyChanges": {
+    "message": "変更を適用"
+  },
+  "genericRevert": {
+    "message": "元に戻す"
+  },
+  "genericBytes": {
+    "message": "バイト"
+  },
+  "contextMenuBlockElementInFrame": {
+    "message": "フレーム内の要素をブロック..."
+  },
+  "contextMenuTemporarilyAllowLargeMediaElements": {
+    "message": "大きなメディア要素を一時的に許可"
+  },
+  "contextMenuViewSource": {
+    "message": "ソースを表示…"
+  },
+  "shortcutCapturePlaceholder": {
+    "message": "ショートカットキーを入力"
+  },
+  "genericMergeViewScrollLock": {
+    "message": "スクロールの同期/非同期を切り替えます"
+  },
+  "genericCopyToClipboard": {
+    "message": "クリップボードにコピー"
+  },
+  "genericSelectAll": {
+    "message": "すべて選択"
+  },
+  "toggleCosmeticFiltering": {
+    "message": "整形フィルタリングの有効/無効を切り替える"
+  },
+  "toggleJavascript": {
+    "message": "JavaScript の切り替え"
+  },
+  "relaxBlockingMode": {
+    "message": "ブロッキングモードを緩和する"
+  },
+  "storageUsed": {
+    "message": "ストレージ使用量: {{value}} {{unit}}"
+  },
+  "KB": {
+    "message": "KB"
+  },
+  "MB": {
+    "message": "MB"
+  },
+  "GB": {
+    "message": "GB"
+  },
+  "clickToLoad": {
+    "message": "クリックして読み込む"
+  },
+  "linterMainReport": {
+    "message": "エラー: {{count}}"
+  },
+  "unprocessedRequestTooltip": {
+    "message": "ブラウザー起動時に正しくフィルターできませんでした。\nページを再読み込みしてください。"
+  },
+  "dummy": {
+    "message": "This entry must be the last one"
+  },
+  "vblockAllowLists": {
+    "message": "選択したリストと関連データの HTTPS 取得を許可する（オフの間は同梱・保存済みデータのみ使用）"
+  },
+  "3pGroupUser": {
+    "message": "ユーザー"
+  },
+  "3pGroupUnknown": {
+    "message": "その他"
+  },
+  "vblockUncached": {
+    "message": "未取得（HTTPS 取得はオフ）"
+  }
+}
