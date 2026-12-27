@@ -1,0 +1,978 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quantum Atlas</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;background:#090d11;color:#ebeae3;font:14px system-ui;max-width:1280px;padding:0 4vw 30px}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:22px 0;border-bottom:1px solid #293137}h1,h2{font:normal 30px Georgia;margin:0}h1 i{color:#90e5d3;margin-right:10px}small,label,code,footer{font:12px monospace;color:#94abae;letter-spacing:.06em}main{display:grid;grid-template-columns:1fr 340px;gap:4vw;align-items:center;margin:26px 0}figure{margin:auto;width:100%;max-width:73vh}canvas{display:block;width:100%;background:#05080c}figcaption{padding:14px 0}button,a,textarea{color:inherit;background:#10171c;border:1px solid #303d44;border-radius:5px;padding:10px 14px;cursor:pointer;text-decoration:none;font:inherit}button:hover,a:hover,button:focus-visible{border-color:#93dfcd;color:#93dfcd}button:disabled{opacity:.35;cursor:default}b,.accent{color:#98ebd6}h2{font-size:36px;margin:9px 0 16px}code{display:block;overflow-wrap:anywhere;line-height:1.8;color:#cfdadb;margin:9px 0 16px;font-size:14px}section{border-top:1px solid #293137;margin-top:20px;padding-top:18px}#grid{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin:14px 0}#grid button{padding:0;aspect-ratio:1;border:0;border-radius:2px;background:#202c34;color:#829299;font:10px monospace}#grid .one{background:#36525a;color:#d9efeb}#grid button:hover,#grid button[aria-pressed=true]{background:#99f1d9;color:#051310}p{font-size:13px;color:#abb9bd;line-height:1.8}.row button{flex:1;padding:10px 4px;font-size:13px}.primary{background:#a1e6d6;color:#081313;border:0}.primary:hover{color:#081313;background:#c4f6ea}footer{border-top:1px solid #293137;padding-top:18px;flex-wrap:wrap}#gate{max-width:520px;margin:14vh auto}textarea{width:100%;margin:20px 0;cursor:text;font:14px monospace;resize:vertical}#error{color:#ffab91}[hidden]{display:none!important}@media(max-width:800px){main{grid-template-columns:1fr}figure{max-width:none}header{flex-wrap:wrap}h1{font-size:24px}aside{max-width:500px;width:100%;margin:auto}}
+</style>
+<div id="gate" hidden><h2>LfD / 256 bit</h2><p>下のリンクで取得した JSON 全文を貼り付ける。32 バイトの長さと16進形式を検査する。入力の出所は検証できない。</p><br>
+<a href="https://lfdr.de/qrng_api/qrng?length=32&amp;format=HEX" target="_blank" rel="noopener noreferrer">LfD で乱数を取得 ↗</a>
+<textarea id="input" rows="5" placeholder='{"length":32,"qrn":"…"}'></textarea><div id="error" role="alert"></div><br><div class="row"><button id="cancel">収録分に戻る</button><button class="primary" id="enter">検査して開く</button></div></div>
+<div id="atlas" hidden>
+<header><h1><i>◎</i>Quantum Atlas <small>4D</small></h1><button id="add">＋ LfD から追加</button></header>
+<main><figure><canvas width="840" height="840" id="art" aria-label="256ビットから描いた光の軌跡"></canvas>
+<div class="row" style="margin-top:12px"><button id="play"></button><input aria-label="回転位置" id="time" type="range" min="0" max="119" value="0" style="accent-color:#98ebd6;width:60%"><small>7.2 s</small></div><figcaption class="row"><small id="source"></small><button id="save">PNG ↓</button><button id="gif" class="primary">GIF 保存 ↓</button></figcaption></figure>
+<aside><div class="row"><label>OBSERVATION</label><div><button id="prev" aria-label="前の原宇宙">←</button> <button id="next" aria-label="次の原宇宙">→</button></div></div>
+<h2 id="name"></h2><div class="row"><small id="state" class="accent" aria-live="polite"></small><button id="copy">HEX コピー</button></div><code id="hex"></code>
+<section><div class="row"><label>BIT MAP / 16 × 16</label><small id="pos">000 — 255</small></div>
+<div id="grid"></div>
+<p>左上が先頭ビット。マスを選ぶと原宇宙のその位置だけが反転する。同じマスをもう一度選ぶと元に戻る。</p>
+<div class="row"><button id="back">‹ 前の分岐</button><button class="primary" id="reset">原宇宙</button><button id="forward">次の分岐 ›</button></div></section>
+<details><summary style="margin-top:18px;cursor:pointer;color:#a2b5b7">描画の仕組み</summary><p>32 バイトを光の輪の振幅・位相・色に割り当て、4次元空間の曲線群を XW・YZ 平面で回転させ、奥行きを加味して平面に投影する。GIF は表示位置から1周分を保存。反転した世界は計算上の仮想分岐。追加した入力はこのタブを閉じると消える。</p></details>
+</aside></main><footer><span>QUANTUM ATLAS　 /　 4D PROJECTION</span><span>256 BITS　·　GIF 512² · PNG 1500²</span></footer></div>
+<script>/* gifenc 1.0.3
+The MIT License (MIT)
+Copyright (c) 2017 Matt DesLauriers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
+OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
+OR OTHER DEALINGS IN THE SOFTWARE.
+
+*/
+const GIF=(()=>{const exports={};
+var __defProp = Object.defineProperty;
+var __markAsModule = (target) => __defProp(target, "__esModule", {value: true});
+var __export = (target, all) => {
+  for (var name in all)
+    __defProp(target, name, {get: all[name], enumerable: true});
+};
+
+// src/index.js
+__markAsModule(exports);
+__export(exports, {
+  GIFEncoder: () => GIFEncoder,
+  applyPalette: () => applyPalette,
+  default: () => src_default,
+  nearestColor: () => nearestColor,
+  nearestColorIndex: () => nearestColorIndex,
+  nearestColorIndexWithDistance: () => nearestColorIndexWithDistance,
+  prequantize: () => prequantize,
+  quantize: () => quantize,
+  snapColorsToPalette: () => snapColorsToPalette
+});
+
+// src/constants.js
+var constants_default = {
+  signature: "GIF",
+  version: "89a",
+  trailer: 59,
+  extensionIntroducer: 33,
+  applicationExtensionLabel: 255,
+  graphicControlExtensionLabel: 249,
+  imageSeparator: 44,
+  signatureSize: 3,
+  versionSize: 3,
+  globalColorTableFlagMask: 128,
+  colorResolutionMask: 112,
+  sortFlagMask: 8,
+  globalColorTableSizeMask: 7,
+  applicationIdentifierSize: 8,
+  applicationAuthCodeSize: 3,
+  disposalMethodMask: 28,
+  userInputFlagMask: 2,
+  transparentColorFlagMask: 1,
+  localColorTableFlagMask: 128,
+  interlaceFlagMask: 64,
+  idSortFlagMask: 32,
+  localColorTableSizeMask: 7
+};
+
+// src/stream.js
+function createStream(initialCapacity = 256) {
+  let cursor = 0;
+  let contents = new Uint8Array(initialCapacity);
+  return {
+    get buffer() {
+      return contents.buffer;
+    },
+    reset() {
+      cursor = 0;
+    },
+    bytesView() {
+      return contents.subarray(0, cursor);
+    },
+    bytes() {
+      return contents.slice(0, cursor);
+    },
+    writeByte(byte) {
+      expand(cursor + 1);
+      contents[cursor] = byte;
+      cursor++;
+    },
+    writeBytes(data, offset = 0, byteLength = data.length) {
+      expand(cursor + byteLength);
+      for (let i = 0; i < byteLength; i++) {
+        contents[cursor++] = data[i + offset];
+      }
+    },
+    writeBytesView(data, offset = 0, byteLength = data.byteLength) {
+      expand(cursor + byteLength);
+      contents.set(data.subarray(offset, offset + byteLength), cursor);
+      cursor += byteLength;
+    }
+  };
+  function expand(newCapacity) {
+    var prevCapacity = contents.length;
+    if (prevCapacity >= newCapacity)
+      return;
+    var CAPACITY_DOUBLING_MAX = 1024 * 1024;
+    newCapacity = Math.max(newCapacity, prevCapacity * (prevCapacity < CAPACITY_DOUBLING_MAX ? 2 : 1.125) >>> 0);
+    if (prevCapacity != 0)
+      newCapacity = Math.max(newCapacity, 256);
+    const oldContents = contents;
+    contents = new Uint8Array(newCapacity);
+    if (cursor > 0)
+      contents.set(oldContents.subarray(0, cursor), 0);
+  }
+}
+
+// src/lzwEncode.js
+var BITS = 12;
+var DEFAULT_HSIZE = 5003;
+var MASKS = [
+  0,
+  1,
+  3,
+  7,
+  15,
+  31,
+  63,
+  127,
+  255,
+  511,
+  1023,
+  2047,
+  4095,
+  8191,
+  16383,
+  32767,
+  65535
+];
+function lzwEncode(width, height, pixels, colorDepth, outStream = createStream(512), accum = new Uint8Array(256), htab = new Int32Array(DEFAULT_HSIZE), codetab = new Int32Array(DEFAULT_HSIZE)) {
+  const hsize = htab.length;
+  const initCodeSize = Math.max(2, colorDepth);
+  accum.fill(0);
+  codetab.fill(0);
+  htab.fill(-1);
+  let cur_accum = 0;
+  let cur_bits = 0;
+  const init_bits = initCodeSize + 1;
+  const g_init_bits = init_bits;
+  let clear_flg = false;
+  let n_bits = g_init_bits;
+  let maxcode = (1 << n_bits) - 1;
+  const ClearCode = 1 << init_bits - 1;
+  const EOFCode = ClearCode + 1;
+  let free_ent = ClearCode + 2;
+  let a_count = 0;
+  let ent = pixels[0];
+  let hshift = 0;
+  for (let fcode = hsize; fcode < 65536; fcode *= 2) {
+    ++hshift;
+  }
+  hshift = 8 - hshift;
+  outStream.writeByte(initCodeSize);
+  output(ClearCode);
+  const length = pixels.length;
+  for (let idx = 1; idx < length; idx++) {
+    next_block: {
+      const c = pixels[idx];
+      const fcode = (c << BITS) + ent;
+      let i = c << hshift ^ ent;
+      if (htab[i] === fcode) {
+        ent = codetab[i];
+        break next_block;
+      }
+      const disp = i === 0 ? 1 : hsize - i;
+      while (htab[i] >= 0) {
+        i -= disp;
+        if (i < 0)
+          i += hsize;
+        if (htab[i] === fcode) {
+          ent = codetab[i];
+          break next_block;
+        }
+      }
+      output(ent);
+      ent = c;
+      if (free_ent < 1 << BITS) {
+        codetab[i] = free_ent++;
+        htab[i] = fcode;
+      } else {
+        htab.fill(-1);
+        free_ent = ClearCode + 2;
+        clear_flg = true;
+        output(ClearCode);
+      }
+    }
+  }
+  output(ent);
+  output(EOFCode);
+  outStream.writeByte(0);
+  return outStream.bytesView();
+  function output(code) {
+    cur_accum &= MASKS[cur_bits];
+    if (cur_bits > 0)
+      cur_accum |= code << cur_bits;
+    else
+      cur_accum = code;
+    cur_bits += n_bits;
+    while (cur_bits >= 8) {
+      accum[a_count++] = cur_accum & 255;
+      if (a_count >= 254) {
+        outStream.writeByte(a_count);
+        outStream.writeBytesView(accum, 0, a_count);
+        a_count = 0;
+      }
+      cur_accum >>= 8;
+      cur_bits -= 8;
+    }
+    if (free_ent > maxcode || clear_flg) {
+      if (clear_flg) {
+        n_bits = g_init_bits;
+        maxcode = (1 << n_bits) - 1;
+        clear_flg = false;
+      } else {
+        ++n_bits;
+        maxcode = n_bits === BITS ? 1 << n_bits : (1 << n_bits) - 1;
+      }
+    }
+    if (code == EOFCode) {
+      while (cur_bits > 0) {
+        accum[a_count++] = cur_accum & 255;
+        if (a_count >= 254) {
+          outStream.writeByte(a_count);
+          outStream.writeBytesView(accum, 0, a_count);
+          a_count = 0;
+        }
+        cur_accum >>= 8;
+        cur_bits -= 8;
+      }
+      if (a_count > 0) {
+        outStream.writeByte(a_count);
+        outStream.writeBytesView(accum, 0, a_count);
+        a_count = 0;
+      }
+    }
+  }
+}
+var lzwEncode_default = lzwEncode;
+
+// src/rgb-packing.js
+function rgb888_to_rgb565(r, g, b) {
+  return r << 8 & 63488 | g << 2 & 992 | b >> 3;
+}
+function rgba8888_to_rgba4444(r, g, b, a) {
+  return r >> 4 | g & 240 | (b & 240) << 4 | (a & 240) << 8;
+}
+function rgb888_to_rgb444(r, g, b) {
+  return r >> 4 << 8 | g & 240 | b >> 4;
+}
+
+// src/pnnquant2.js
+function clamp(value, min, max) {
+  return value < min ? min : value > max ? max : value;
+}
+function sqr(value) {
+  return value * value;
+}
+function find_nn(bins, idx, hasAlpha) {
+  var nn = 0;
+  var err = 1e100;
+  const bin1 = bins[idx];
+  const n1 = bin1.cnt;
+  const wa = bin1.ac;
+  const wr = bin1.rc;
+  const wg = bin1.gc;
+  const wb = bin1.bc;
+  for (var i = bin1.fw; i != 0; i = bins[i].fw) {
+    const bin = bins[i];
+    const n2 = bin.cnt;
+    const nerr2 = n1 * n2 / (n1 + n2);
+    if (nerr2 >= err)
+      continue;
+    var nerr = 0;
+    if (hasAlpha) {
+      nerr += nerr2 * sqr(bin.ac - wa);
+      if (nerr >= err)
+        continue;
+    }
+    nerr += nerr2 * sqr(bin.rc - wr);
+    if (nerr >= err)
+      continue;
+    nerr += nerr2 * sqr(bin.gc - wg);
+    if (nerr >= err)
+      continue;
+    nerr += nerr2 * sqr(bin.bc - wb);
+    if (nerr >= err)
+      continue;
+    err = nerr;
+    nn = i;
+  }
+  bin1.err = err;
+  bin1.nn = nn;
+}
+function create_bin() {
+  return {
+    ac: 0,
+    rc: 0,
+    gc: 0,
+    bc: 0,
+    cnt: 0,
+    nn: 0,
+    fw: 0,
+    bk: 0,
+    tm: 0,
+    mtm: 0,
+    err: 0
+  };
+}
+function create_bin_list(data, format) {
+  const bincount = format === "rgb444" ? 4096 : 65536;
+  const bins = new Array(bincount);
+  const size = data.length;
+  if (format === "rgba4444") {
+    for (let i = 0; i < size; ++i) {
+      const color = data[i];
+      const a = color >> 24 & 255;
+      const b = color >> 16 & 255;
+      const g = color >> 8 & 255;
+      const r = color & 255;
+      const index = rgba8888_to_rgba4444(r, g, b, a);
+      let bin = index in bins ? bins[index] : bins[index] = create_bin();
+      bin.rc += r;
+      bin.gc += g;
+      bin.bc += b;
+      bin.ac += a;
+      bin.cnt++;
+    }
+  } else if (format === "rgb444") {
+    for (let i = 0; i < size; ++i) {
+      const color = data[i];
+      const b = color >> 16 & 255;
+      const g = color >> 8 & 255;
+      const r = color & 255;
+      const index = rgb888_to_rgb444(r, g, b);
+      let bin = index in bins ? bins[index] : bins[index] = create_bin();
+      bin.rc += r;
+      bin.gc += g;
+      bin.bc += b;
+      bin.cnt++;
+    }
+  } else {
+    for (let i = 0; i < size; ++i) {
+      const color = data[i];
+      const b = color >> 16 & 255;
+      const g = color >> 8 & 255;
+      const r = color & 255;
+      const index = rgb888_to_rgb565(r, g, b);
+      let bin = index in bins ? bins[index] : bins[index] = create_bin();
+      bin.rc += r;
+      bin.gc += g;
+      bin.bc += b;
+      bin.cnt++;
+    }
+  }
+  return bins;
+}
+function quantize(rgba, maxColors, opts = {}) {
+  const {
+    format = "rgb565",
+    clearAlpha = true,
+    clearAlphaColor = 0,
+    clearAlphaThreshold = 0,
+    oneBitAlpha = false
+  } = opts;
+  if (!rgba || !rgba.buffer) {
+    throw new Error("quantize() expected RGBA Uint8Array data");
+  }
+  if (!(rgba instanceof Uint8Array) && !(rgba instanceof Uint8ClampedArray)) {
+    throw new Error("quantize() expected RGBA Uint8Array data");
+  }
+  const data = new Uint32Array(rgba.buffer);
+  let useSqrt = opts.useSqrt !== false;
+  const hasAlpha = format === "rgba4444";
+  const bins = create_bin_list(data, format);
+  const bincount = bins.length;
+  const bincountMinusOne = bincount - 1;
+  const heap = new Uint32Array(bincount + 1);
+  var maxbins = 0;
+  for (var i = 0; i < bincount; ++i) {
+    const bin = bins[i];
+    if (bin != null) {
+      var d = 1 / bin.cnt;
+      if (hasAlpha)
+        bin.ac *= d;
+      bin.rc *= d;
+      bin.gc *= d;
+      bin.bc *= d;
+      bins[maxbins++] = bin;
+    }
+  }
+  if (sqr(maxColors) / maxbins < 0.022) {
+    useSqrt = false;
+  }
+  var i = 0;
+  for (; i < maxbins - 1; ++i) {
+    bins[i].fw = i + 1;
+    bins[i + 1].bk = i;
+    if (useSqrt)
+      bins[i].cnt = Math.sqrt(bins[i].cnt);
+  }
+  if (useSqrt)
+    bins[i].cnt = Math.sqrt(bins[i].cnt);
+  var h, l, l2;
+  for (i = 0; i < maxbins; ++i) {
+    find_nn(bins, i, false);
+    var err = bins[i].err;
+    for (l = ++heap[0]; l > 1; l = l2) {
+      l2 = l >> 1;
+      if (bins[h = heap[l2]].err <= err)
+        break;
+      heap[l] = h;
+    }
+    heap[l] = i;
+  }
+  var extbins = maxbins - maxColors;
+  for (i = 0; i < extbins; ) {
+    var tb;
+    for (; ; ) {
+      var b1 = heap[1];
+      tb = bins[b1];
+      if (tb.tm >= tb.mtm && bins[tb.nn].mtm <= tb.tm)
+        break;
+      if (tb.mtm == bincountMinusOne)
+        b1 = heap[1] = heap[heap[0]--];
+      else {
+        find_nn(bins, b1, false);
+        tb.tm = i;
+      }
+      var err = bins[b1].err;
+      for (l = 1; (l2 = l + l) <= heap[0]; l = l2) {
+        if (l2 < heap[0] && bins[heap[l2]].err > bins[heap[l2 + 1]].err)
+          l2++;
+        if (err <= bins[h = heap[l2]].err)
+          break;
+        heap[l] = h;
+      }
+      heap[l] = b1;
+    }
+    var nb = bins[tb.nn];
+    var n1 = tb.cnt;
+    var n2 = nb.cnt;
+    var d = 1 / (n1 + n2);
+    if (hasAlpha)
+      tb.ac = d * (n1 * tb.ac + n2 * nb.ac);
+    tb.rc = d * (n1 * tb.rc + n2 * nb.rc);
+    tb.gc = d * (n1 * tb.gc + n2 * nb.gc);
+    tb.bc = d * (n1 * tb.bc + n2 * nb.bc);
+    tb.cnt += nb.cnt;
+    tb.mtm = ++i;
+    bins[nb.bk].fw = nb.fw;
+    bins[nb.fw].bk = nb.bk;
+    nb.mtm = bincountMinusOne;
+  }
+  let palette = [];
+  var k = 0;
+  for (i = 0; ; ++k) {
+    let r = clamp(Math.round(bins[i].rc), 0, 255);
+    let g = clamp(Math.round(bins[i].gc), 0, 255);
+    let b = clamp(Math.round(bins[i].bc), 0, 255);
+    let a = 255;
+    if (hasAlpha) {
+      a = clamp(Math.round(bins[i].ac), 0, 255);
+      if (oneBitAlpha) {
+        const threshold = typeof oneBitAlpha === "number" ? oneBitAlpha : 127;
+        a = a <= threshold ? 0 : 255;
+      }
+      if (clearAlpha && a <= clearAlphaThreshold) {
+        r = g = b = clearAlphaColor;
+        a = 0;
+      }
+    }
+    const color = hasAlpha ? [r, g, b, a] : [r, g, b];
+    const exists = existsInPalette(palette, color);
+    if (!exists)
+      palette.push(color);
+    if ((i = bins[i].fw) == 0)
+      break;
+  }
+  return palette;
+}
+function existsInPalette(palette, color) {
+  for (let i = 0; i < palette.length; i++) {
+    const p = palette[i];
+    let matchesRGB = p[0] === color[0] && p[1] === color[1] && p[2] === color[2];
+    let matchesAlpha = p.length >= 4 && color.length >= 4 ? p[3] === color[3] : true;
+    if (matchesRGB && matchesAlpha)
+      return true;
+  }
+  return false;
+}
+
+// src/color.js
+function euclideanDistanceSquared(a, b) {
+  var sum = 0;
+  var n;
+  for (n = 0; n < a.length; n++) {
+    const dx = a[n] - b[n];
+    sum += dx * dx;
+  }
+  return sum;
+}
+
+// src/palettize.js
+function roundStep(byte, step) {
+  return step > 1 ? Math.round(byte / step) * step : byte;
+}
+function prequantize(rgba, {roundRGB = 5, roundAlpha = 10, oneBitAlpha = null} = {}) {
+  const data = new Uint32Array(rgba.buffer);
+  for (let i = 0; i < data.length; i++) {
+    const color = data[i];
+    let a = color >> 24 & 255;
+    let b = color >> 16 & 255;
+    let g = color >> 8 & 255;
+    let r = color & 255;
+    a = roundStep(a, roundAlpha);
+    if (oneBitAlpha) {
+      const threshold = typeof oneBitAlpha === "number" ? oneBitAlpha : 127;
+      a = a <= threshold ? 0 : 255;
+    }
+    r = roundStep(r, roundRGB);
+    g = roundStep(g, roundRGB);
+    b = roundStep(b, roundRGB);
+    data[i] = a << 24 | b << 16 | g << 8 | r << 0;
+  }
+}
+function applyPalette(rgba, palette, format = "rgb565") {
+  if (!rgba || !rgba.buffer) {
+    throw new Error("quantize() expected RGBA Uint8Array data");
+  }
+  if (!(rgba instanceof Uint8Array) && !(rgba instanceof Uint8ClampedArray)) {
+    throw new Error("quantize() expected RGBA Uint8Array data");
+  }
+  if (palette.length > 256) {
+    throw new Error("applyPalette() only works with 256 colors or less");
+  }
+  const data = new Uint32Array(rgba.buffer);
+  const length = data.length;
+  const bincount = format === "rgb444" ? 4096 : 65536;
+  const index = new Uint8Array(length);
+  const cache = new Array(bincount);
+  const hasAlpha = format === "rgba4444";
+  if (format === "rgba4444") {
+    for (let i = 0; i < length; i++) {
+      const color = data[i];
+      const a = color >> 24 & 255;
+      const b = color >> 16 & 255;
+      const g = color >> 8 & 255;
+      const r = color & 255;
+      const key = rgba8888_to_rgba4444(r, g, b, a);
+      const idx = key in cache ? cache[key] : cache[key] = nearestColorIndexRGBA(r, g, b, a, palette);
+      index[i] = idx;
+    }
+  } else {
+    const rgb888_to_key = format === "rgb444" ? rgb888_to_rgb444 : rgb888_to_rgb565;
+    for (let i = 0; i < length; i++) {
+      const color = data[i];
+      const b = color >> 16 & 255;
+      const g = color >> 8 & 255;
+      const r = color & 255;
+      const key = rgb888_to_key(r, g, b);
+      const idx = key in cache ? cache[key] : cache[key] = nearestColorIndexRGB(r, g, b, palette);
+      index[i] = idx;
+    }
+  }
+  return index;
+}
+function nearestColorIndexRGBA(r, g, b, a, palette) {
+  let k = 0;
+  let mindist = 1e100;
+  for (let i = 0; i < palette.length; i++) {
+    const px2 = palette[i];
+    const a2 = px2[3];
+    let curdist = sqr2(a2 - a);
+    if (curdist > mindist)
+      continue;
+    const r2 = px2[0];
+    curdist += sqr2(r2 - r);
+    if (curdist > mindist)
+      continue;
+    const g2 = px2[1];
+    curdist += sqr2(g2 - g);
+    if (curdist > mindist)
+      continue;
+    const b2 = px2[2];
+    curdist += sqr2(b2 - b);
+    if (curdist > mindist)
+      continue;
+    mindist = curdist;
+    k = i;
+  }
+  return k;
+}
+function nearestColorIndexRGB(r, g, b, palette) {
+  let k = 0;
+  let mindist = 1e100;
+  for (let i = 0; i < palette.length; i++) {
+    const px2 = palette[i];
+    const r2 = px2[0];
+    let curdist = sqr2(r2 - r);
+    if (curdist > mindist)
+      continue;
+    const g2 = px2[1];
+    curdist += sqr2(g2 - g);
+    if (curdist > mindist)
+      continue;
+    const b2 = px2[2];
+    curdist += sqr2(b2 - b);
+    if (curdist > mindist)
+      continue;
+    mindist = curdist;
+    k = i;
+  }
+  return k;
+}
+function snapColorsToPalette(palette, knownColors, threshold = 5) {
+  if (!palette.length || !knownColors.length)
+    return;
+  const paletteRGB = palette.map((p) => p.slice(0, 3));
+  const thresholdSq = threshold * threshold;
+  const dim = palette[0].length;
+  for (let i = 0; i < knownColors.length; i++) {
+    let color = knownColors[i];
+    if (color.length < dim) {
+      color = [color[0], color[1], color[2], 255];
+    } else if (color.length > dim) {
+      color = color.slice(0, 3);
+    } else {
+      color = color.slice();
+    }
+    const r = nearestColorIndexWithDistance(paletteRGB, color.slice(0, 3), euclideanDistanceSquared);
+    const idx = r[0];
+    const distanceSq = r[1];
+    if (distanceSq > 0 && distanceSq <= thresholdSq) {
+      palette[idx] = color;
+    }
+  }
+}
+function sqr2(a) {
+  return a * a;
+}
+function nearestColorIndex(colors, pixel, distanceFn = euclideanDistanceSquared) {
+  let minDist = Infinity;
+  let minDistIndex = -1;
+  for (let j = 0; j < colors.length; j++) {
+    const paletteColor = colors[j];
+    const dist = distanceFn(pixel, paletteColor);
+    if (dist < minDist) {
+      minDist = dist;
+      minDistIndex = j;
+    }
+  }
+  return minDistIndex;
+}
+function nearestColorIndexWithDistance(colors, pixel, distanceFn = euclideanDistanceSquared) {
+  let minDist = Infinity;
+  let minDistIndex = -1;
+  for (let j = 0; j < colors.length; j++) {
+    const paletteColor = colors[j];
+    const dist = distanceFn(pixel, paletteColor);
+    if (dist < minDist) {
+      minDist = dist;
+      minDistIndex = j;
+    }
+  }
+  return [minDistIndex, minDist];
+}
+function nearestColor(colors, pixel, distanceFn = euclideanDistanceSquared) {
+  return colors[nearestColorIndex(colors, pixel, distanceFn)];
+}
+
+// src/index.js
+function GIFEncoder(opt = {}) {
+  const {initialCapacity = 4096, auto = true} = opt;
+  const stream = createStream(initialCapacity);
+  const HSIZE = 5003;
+  const accum = new Uint8Array(256);
+  const htab = new Int32Array(HSIZE);
+  const codetab = new Int32Array(HSIZE);
+  let hasInit = false;
+  return {
+    reset() {
+      stream.reset();
+      hasInit = false;
+    },
+    finish() {
+      stream.writeByte(constants_default.trailer);
+    },
+    bytes() {
+      return stream.bytes();
+    },
+    bytesView() {
+      return stream.bytesView();
+    },
+    get buffer() {
+      return stream.buffer;
+    },
+    get stream() {
+      return stream;
+    },
+    writeHeader,
+    writeFrame(index, width, height, opts = {}) {
+      const {
+        transparent = false,
+        transparentIndex = 0,
+        delay = 0,
+        palette = null,
+        repeat = 0,
+        colorDepth = 8,
+        dispose = -1
+      } = opts;
+      let first = false;
+      if (auto) {
+        if (!hasInit) {
+          first = true;
+          writeHeader();
+          hasInit = true;
+        }
+      } else {
+        first = Boolean(opts.first);
+      }
+      width = Math.max(0, Math.floor(width));
+      height = Math.max(0, Math.floor(height));
+      if (first) {
+        if (!palette) {
+          throw new Error("First frame must include a { palette } option");
+        }
+        encodeLogicalScreenDescriptor(stream, width, height, palette, colorDepth);
+        encodeColorTable(stream, palette);
+        if (repeat >= 0) {
+          encodeNetscapeExt(stream, repeat);
+        }
+      }
+      const delayTime = Math.round(delay / 10);
+      encodeGraphicControlExt(stream, dispose, delayTime, transparent, transparentIndex);
+      const useLocalColorTable = Boolean(palette) && !first;
+      encodeImageDescriptor(stream, width, height, useLocalColorTable ? palette : null);
+      if (useLocalColorTable)
+        encodeColorTable(stream, palette);
+      encodePixels(stream, index, width, height, colorDepth, accum, htab, codetab);
+    }
+  };
+  function writeHeader() {
+    writeUTFBytes(stream, "GIF89a");
+  }
+}
+function encodeGraphicControlExt(stream, dispose, delay, transparent, transparentIndex) {
+  stream.writeByte(33);
+  stream.writeByte(249);
+  stream.writeByte(4);
+  if (transparentIndex < 0) {
+    transparentIndex = 0;
+    transparent = false;
+  }
+  var transp, disp;
+  if (!transparent) {
+    transp = 0;
+    disp = 0;
+  } else {
+    transp = 1;
+    disp = 2;
+  }
+  if (dispose >= 0) {
+    disp = dispose & 7;
+  }
+  disp <<= 2;
+  const userInput = 0;
+  stream.writeByte(0 | disp | userInput | transp);
+  writeUInt16(stream, delay);
+  stream.writeByte(transparentIndex || 0);
+  stream.writeByte(0);
+}
+function encodeLogicalScreenDescriptor(stream, width, height, palette, colorDepth = 8) {
+  const globalColorTableFlag = 1;
+  const sortFlag = 0;
+  const globalColorTableSize = colorTableSize(palette.length) - 1;
+  const fields = globalColorTableFlag << 7 | colorDepth - 1 << 4 | sortFlag << 3 | globalColorTableSize;
+  const backgroundColorIndex = 0;
+  const pixelAspectRatio = 0;
+  writeUInt16(stream, width);
+  writeUInt16(stream, height);
+  stream.writeBytes([fields, backgroundColorIndex, pixelAspectRatio]);
+}
+function encodeNetscapeExt(stream, repeat) {
+  stream.writeByte(33);
+  stream.writeByte(255);
+  stream.writeByte(11);
+  writeUTFBytes(stream, "NETSCAPE2.0");
+  stream.writeByte(3);
+  stream.writeByte(1);
+  writeUInt16(stream, repeat);
+  stream.writeByte(0);
+}
+function encodeColorTable(stream, palette) {
+  const colorTableLength = 1 << colorTableSize(palette.length);
+  for (let i = 0; i < colorTableLength; i++) {
+    let color = [0, 0, 0];
+    if (i < palette.length) {
+      color = palette[i];
+    }
+    stream.writeByte(color[0]);
+    stream.writeByte(color[1]);
+    stream.writeByte(color[2]);
+  }
+}
+function encodeImageDescriptor(stream, width, height, localPalette) {
+  stream.writeByte(44);
+  writeUInt16(stream, 0);
+  writeUInt16(stream, 0);
+  writeUInt16(stream, width);
+  writeUInt16(stream, height);
+  if (localPalette) {
+    const interlace = 0;
+    const sorted = 0;
+    const palSize = colorTableSize(localPalette.length) - 1;
+    stream.writeByte(128 | interlace | sorted | 0 | palSize);
+  } else {
+    stream.writeByte(0);
+  }
+}
+function encodePixels(stream, index, width, height, colorDepth = 8, accum, htab, codetab) {
+  lzwEncode_default(width, height, index, colorDepth, stream, accum, htab, codetab);
+}
+function writeUInt16(stream, short) {
+  stream.writeByte(short & 255);
+  stream.writeByte(short >> 8 & 255);
+}
+function writeUTFBytes(stream, text) {
+  for (var i = 0; i < text.length; i++) {
+    stream.writeByte(text.charCodeAt(i));
+  }
+}
+function colorTableSize(length) {
+  return Math.max(Math.ceil(Math.log2(length)), 1);
+}
+var src_default = GIFEncoder;
+
+return exports})();</script><script>
+'use strict';
+const $=id=>document.getElementById(id), batch={"length":512,"qrn":"113ea903f03f5964cdbc5f342dd0000826dd5c1e02d8d4d37d58ca0e8905c77a666f372424f1bbcfb9f63a7d359c4918a236d85de20b00c48de1dcb1f42ecde751c8eb830f36f809ff535cf4f1c7ded546e5de70b8418c5a134d097cc37504154684047e752c110edb4445e88f530bf531cccf63c1b5879d931ca1a7729118f35553c265861cf0c169f2a03fa469bbe0ad96522388e435d41e34b03c7360e5d05c3c8f8a716703079fcfc6aab96fff81d711dfeeb7c4fcf21275dc4d97ca237eb37d8a703b9704119156fdd35f5dbb521e7f3dff38e5f3f856302a139f9d70604d143892252588fe6b3a6abe05a15d04626b7f536b57b770d9bee8c2b5d8fb649808048d89ae3d7ebecb1ebd715354ba3ea67d7ebd4e34b3e3adf555aebc7faa06bccb07487c059c3e0792cdc4cd66f32ba7bbd8b4521a98c74efb9c2ab745e574a8b2ae5ecb1ead20ed81959b7bae17979a2653c8bf30eb1c28fad5edd4720a48cffabcced7d0f3b48782a9f99c4697e078750d38c3ddab81543bfeedcbf373784c088cac4e534424ebb6d041586ecba9c921d8b727ffcf9a895c81ed229495c9db6898d5bb5b86c70678e2cc99baa5246dc698fc6159f3a98d3e5eb1d006edaef3e113de732c88ee984fb228d6294450cabd0cb7c36f428518a7766bd337b8519d79c8ebbd1b4a586c28e58b645047754aace584a1c069b51695024a614b98"}
+;
+function valid(o,n){return o?.length===n && typeof o.qrn==='string' && o.qrn.length===2*n && /^[a-f0-9]+$/i.test(o.qrn) && !/^(.)\1+$/i.test(o.qrn)}
+let roots=[],idx=0,bit=-1,current='';
+const ctx=$('art').getContext('2d');
+function draw(hex){
+ const a=hex.match(/../g).map(x=>parseInt(x,16)/255),tau=2*Math.PI,c=bg.getContext('2d');lines=[];
+ c.globalCompositeOperation='source-over';c.fillStyle='#03070d';c.fillRect(0,0,1500,1500);
+ c.globalCompositeOperation='lighter';
+ const hue=(155+280*a[0]+90*a[1])%360, phase=a.map(x=>tau*x);
+ const glow=c.createRadialGradient(750,750,0,750,750,750);
+ glow.addColorStop(0,'hsla('+hue+',75%,28%,.23)');glow.addColorStop(1,'transparent');c.fillStyle=glow;c.fillRect(0,0,1500,1500);
+ for(let k=1;k<=4200;k++){
+ let x=Math.sin(k*17+phase[k%32])*43758,y=Math.cos(k*51+phase[(k+7)%32])*13231,s=k%67?1.2:3;
+ c.fillStyle=k%67?'#afdcff42':'#fff5de99';c.fillRect((x-Math.floor(x))*1500,(y-Math.floor(y))*1500,s,s)}
+ const m=2+Math.floor(a[2]*6),n=3+Math.floor(a[3]*7);
+ for(let j=0;j<152;j++){
+ const u=j/151,v=u*tau, q=phase[4]+v*(.45+a[5]),w=phase[6]-v*(.6+a[7]);
+ const p=new Float32Array(4*360);
+ for(let i=0;i<360;i++){
+ let t=tau*i/360, r=350+180*(u-.5)+(65+80*a[8])*Math.sin(m*t+q)+(30+52*a[9])*Math.cos(n*t+w);
+ for(let l=0;l<5;l++)r+=(7+18*a[10+l])*Math.sin((l+2)*t+phase[15+l]+v*(a[20+l]*4-2));
+ let angle=t+.28*Math.sin(2*t+phase[25]+v*a[26])+.19*Math.sin(m*t+phase[27]-v*a[28]);
+ p.set([.94*r*Math.cos(angle)+65*Math.sin(v+phase[29]),.94*r*Math.sin(angle)+65*Math.cos(v+phase[30]),(210+95*a[7])*Math.sin(3*t+q)+105*Math.cos(n*t+w),(220+85*a[8])*Math.cos(2*t+w)+95*Math.sin(m*t+q)],4*i);
+ }
+ lines.push([p,'hsla('+(hue+(100+120*a[31])*u)+',88%,65%,'+(j%23?.245:.65)+')',j%23?1.45:2.8])
+ }
+}
+let lines=[],frame=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,busy=false;
+const bg=document.createElement('canvas');bg.width=bg.height=1500;
+function render(c,f){
+ const t=f*Math.PI/60,co=Math.cos(t),si=Math.sin(t),d=.86*Math.sin(t),h=Math.cos(d),g=Math.sin(d);
+ c.save();c.scale(c.canvas.width/1500,c.canvas.width/1500);c.drawImage(bg,0,0);c.globalCompositeOperation='lighter';
+ for(const [p,color,width] of lines){
+ c.beginPath();
+ for(let i=0;i<p.length;i+=4){
+ let x=p[i],y=p[i+1],z=p[i+2],w=p[i+3];
+ let k=.91/(1+(.14*(x*si+w*co)+.11*(y*g+z*h))/700);
+ c.lineTo(750+k*(x*co-w*si),750+k*(y*h-z*g))
+ }
+ c.closePath();c.strokeStyle=color;c.lineWidth=width;c.stroke()
+ }
+ c.restore()
+}
+function paint(){render(ctx,frame);$('time').value=frame}
+function labelPlay(){$('play').textContent=playing?'一時停止':'再生'}
+labelPlay();
+$('play').onclick=()=>{playing=!playing;labelPlay()};
+$('time').oninput=e=>{playing=false;labelPlay();frame=+e.target.value;paint()};
+setInterval(()=>{if(playing&&!busy&&!document.hidden&&!$('atlas').hidden){frame=(frame+1)%120;paint()}},60);
+$('gif').onclick=async()=>{
+ const btn=$('gif'),out=document.createElement('canvas'),size=512;
+ out.width=out.height=size;
+ const c=out.getContext('2d',{willReadFrequently:true}),start=frame,seed=current;
+ busy=true;$('atlas').inert=true;
+ try{
+ const encoder=GIF.GIFEncoder();
+ const samples=new Uint8Array(size*size*4*4);
+ for(let i=0;i<4;i++){render(c,start+i*17);samples.set(c.getImageData(0,0,size,size).data,i*size*size*4)}
+ const palette=GIF.quantize(samples,256);
+ for(let i=0;i<120;i++){
+ render(c,(start+i)%120);
+ const pixels=GIF.applyPalette(c.getImageData(0,0,size,size).data,palette);
+ encoder.writeFrame(pixels,size,size,{delay:60,repeat:0,palette:i?null:palette});
+ if(i%3===0){btn.textContent=Math.round(i/1.2)+'%';await new Promise(r=>setTimeout(r,5))}
+ }
+ encoder.finish();
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([encoder.bytesView()],{type:'image/gif'}));link.download='atlas-'+seed+'.gif';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+ }catch(e){alert('GIF生成失敗 '+e.message)}
+ finally{btn.textContent='GIF 保存 ↓';busy=false;$('atlas').inert=false}
+};
+function expose(i,b=-1){
+ $('atlas').hidden=true;
+ const root=roots[i];if(!valid(root,32)){gate('無効なデータ');return}
+ idx=i;bit=b;current=(BigInt('0x'+root.qrn)^(b<0?0n:1n<<BigInt(255-b))).toString(16).padStart(64,'0');
+ draw(current);paint();
+ $('name').textContent='Universe '+String(i+1).padStart(2,'0');
+ $('source').textContent=i<16?'LfD / 収録 '+(i+1)+' of 16':'手動入力 / 出所未確認';
+ $('state').textContent=b<0?'原宇宙　/　ORIGIN':'仮想分岐　/　BIT '+String(b).padStart(3,'0');
+ $('hex').replaceChildren();$('copy').textContent='HEX コピー';
+ for(let k=0;k<64;k++){let el=document.createElement(k===(b>>2)?'b':'span');el.textContent=current[k];$('hex').append(el)}
+ const bits=BigInt('0x'+current).toString(2).padStart(256,'0');
+ Array.from($('grid').children).forEach((el,k)=>{el.textContent=bits[k];el.className=bits[k]==='1'?'one':'';el.setAttribute('aria-pressed',k===b)});
+ $('gate').hidden=true;$('atlas').hidden=false;
+}
+function gate(msg=''){$('atlas').hidden=true;$('gate').hidden=false;$('error').textContent=msg;$('cancel').hidden=!roots.length}
+for(let k=0;k<256;k++){let el=document.createElement('button');el.title='Bit '+k;el.setAttribute('aria-label',el.title);el.onclick=()=>expose(idx,k===bit?-1:k);el.onmouseenter=el.onfocus=()=>$('pos').textContent='BIT '+k;el.onmouseleave=el.onblur=()=>$('pos').textContent='000 — 255';$('grid').append(el)}
+$('prev').onclick=()=>expose((idx+roots.length-1)%roots.length);
+$('next').onclick=()=>expose((idx+1)%roots.length);
+$('forward').onclick=()=>expose(idx,(bit+1)%256);
+$('back').onclick=()=>expose(idx,bit<=0?255:bit-1);
+$('reset').onclick=()=>expose(idx);
+$('save').onclick=()=>{let a=document.createElement('a');let full=document.createElement('canvas');full.width=full.height=1500;render(full.getContext('2d'),frame);a.href=full.toDataURL();a.download='atlas-'+current+'.png';a.click()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(current);$('copy').textContent='コピー済み'}catch{window.prompt('HEX',current)}};
+$('add').onclick=()=>{$('input').value='';gate()};
+$('cancel').onclick=()=>expose(0);
+$('enter').onclick=()=>{let o;try{o=JSON.parse($('input').value)}catch{}
+if(!valid(o,32))return gate('無効な応答。length が 32、qrn が単一文字の繰り返しでない64桁の16進数か確認。');
+roots.push(o);expose(roots.length-1)};
+(async()=>{
+if(!valid(batch,512))return gate('収録データが不正');
+const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(batch.qrn));
+if(Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')!=='6ecf763c2aac787f5a816640dea9d6708835750e250f56141754bf1405e279c4')return gate('収録データの破損');
+let records=batch.qrn.match(/.{64}/g).map(qrn=>({length:32,qrn}));
+if(!records.every(o=>valid(o,32))||new Set(records.map(o=>o.qrn)).size!==16)return gate('収録データが不正');
+roots=records;expose(0)
+})().catch(()=>gate('検証できないため HTTPS またはローカルファイルで開いてください。'));
+</script></html>
