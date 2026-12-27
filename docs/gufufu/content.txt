@@ -15,6 +15,7 @@ p進弦理論 https://sugishun-tech.github.io/stringtheory/
 
 [アート]
 異世界に行ったときの記憶 https://sugishun-tech.github.io/isekai/
+本当にあった笑える話 https://sugishun-tech.github.io/waraeru/
 
 [自作便利ツール]
 rgシミュレータ https://sugishun-tech.github.io/rg/
