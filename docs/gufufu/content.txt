@@ -15,19 +15,12 @@ p進弦理論 https://sugishun-tech.github.io/stringtheory/
 
 [アート]
 異世界に行ったときの記憶 https://sugishun-tech.github.io/isekai/
-絵本 https://sugishun-tech.github.io/ehon/
 
 [自作便利ツール]
-市場監視 https://sugishun-tech.github.io/market/
-積立投資シミュレータ https://sugishun-tech.github.io/investment_simulator/
-体重・PFCバランス予測シミュレータ https://sugishun-tech.github.io/pfc/
 rgシミュレータ https://sugishun-tech.github.io/rg/
 カメラ・マイクの動作テスト https://sugishun-tech.github.io/device_tester/
 
 [自作おもちゃ]
 社会シミュレータ https://sugishun-tech.github.io/sociallab/
 ホフマンの概念検証 https://sugishun-tech.github.io/fitness_beats_truth/
-短期記憶チェックツール https://sugishun-tech.github.io/stmtest/
-神経衰弱 https://sugishun-tech.github.io/memory_game/
-Poker https://sugishun-tech.github.io/poker/
 カードゲーム https://sugishun-tech.github.io/cardgame/
