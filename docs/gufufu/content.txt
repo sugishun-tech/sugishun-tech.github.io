@@ -5,16 +5,11 @@
 メール mail.html
 
 [人生テキスト]
-オリジナル箴言集 https://sugishun-tech.github.io/texts/proverbs/
-ハッカーになるには https://sugishun-tech.github.io/texts/hacker/
 Separate the dots https://sugishun-tech.github.io/texts/separate_the_dots/
-ヒトボネヌート https://sugishun-tech.github.io/texts/nazo/
-水底綾織記 https://sugishun-tech.github.io/texts/minasoko/
 だから自由だ https://sugishun-tech.github.io/texts/nazo/index2.html
 自由の代償 https://sugishun-tech.github.io/texts/nazo/index3.html
 
 [謎テキスト]
-数学教科書 https://sugishun-tech.github.io/math/
 p進弦理論 https://sugishun-tech.github.io/stringtheory/
 一般均衡理論 https://sugishun-tech.github.io/econ1/
 
@@ -30,13 +25,9 @@ rgシミュレータ https://sugishun-tech.github.io/rg/
 カメラ・マイクの動作テスト https://sugishun-tech.github.io/device_tester/
 
 [自作おもちゃ]
-たまねぎ・アボカドテスト https://sugishun-tech.github.io/smtest/
-Big5テスト https://sugishun-tech.github.io/big5/
-政治思想チェック https://sugishun-tech.github.io/uyopayo/
 社会シミュレータ https://sugishun-tech.github.io/sociallab/
 ホフマンの概念検証 https://sugishun-tech.github.io/fitness_beats_truth/
 短期記憶チェックツール https://sugishun-tech.github.io/stmtest/
 神経衰弱 https://sugishun-tech.github.io/memory_game/
-ペイント https://sugishun-tech.github.io/paint/
 Poker https://sugishun-tech.github.io/poker/
 カードゲーム https://sugishun-tech.github.io/cardgame/
