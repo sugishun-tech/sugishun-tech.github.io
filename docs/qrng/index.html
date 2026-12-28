@@ -1,4 +1,4 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quantum Atlas</title>
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Quantum Atlas 4D · Continuum</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;background:#090d11;color:#ebeae3;font:14px system-ui;max-width:1280px;padding:0 4vw 30px}header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:22px 0;border-bottom:1px solid #293137}h1,h2{font:normal 30px Georgia;margin:0}h1 i{color:#90e5d3;margin-right:10px}small,label,code,footer{font:12px monospace;color:#94abae;letter-spacing:.06em}main{display:grid;grid-template-columns:1fr 340px;gap:4vw;align-items:center;margin:26px 0}figure{margin:auto;width:100%;max-width:73vh}canvas{display:block;width:100%;background:#05080c}figcaption{padding:14px 0}button,a,textarea{color:inherit;background:#10171c;border:1px solid #303d44;border-radius:5px;padding:10px 14px;cursor:pointer;text-decoration:none;font:inherit}button:hover,a:hover,button:focus-visible{border-color:#93dfcd;color:#93dfcd}button:disabled{opacity:.35;cursor:default}b,.accent{color:#98ebd6}h2{font-size:36px;margin:9px 0 16px}code{display:block;overflow-wrap:anywhere;line-height:1.8;color:#cfdadb;margin:9px 0 16px;font-size:14px}section{border-top:1px solid #293137;margin-top:20px;padding-top:18px}#grid{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;margin:14px 0}#grid button{padding:0;aspect-ratio:1;border:0;border-radius:2px;background:#202c34;color:#829299;font:10px monospace}#grid .one{background:#36525a;color:#d9efeb}#grid button:hover,#grid button[aria-pressed=true]{background:#99f1d9;color:#051310}p{font-size:13px;color:#abb9bd;line-height:1.8}.row button{flex:1;padding:10px 4px;font-size:13px}.primary{background:#a1e6d6;color:#081313;border:0}.primary:hover{color:#081313;background:#c4f6ea}footer{border-top:1px solid #293137;padding-top:18px;flex-wrap:wrap}#gate{max-width:520px;margin:14vh auto}textarea{width:100%;margin:20px 0;cursor:text;font:14px monospace;resize:vertical}#error{color:#ffab91}[hidden]{display:none!important}@media(max-width:800px){main{grid-template-columns:1fr}figure{max-width:none}header{flex-wrap:wrap}h1{font-size:24px}aside{max-width:500px;width:100%;margin:auto}}
 </style>
@@ -10,13 +10,13 @@
 <main><figure><canvas width="840" height="840" id="art" aria-label="256ビットから描いた光の軌跡"></canvas>
 <div class="row" style="margin-top:12px"><button id="play"></button><input aria-label="回転位置" id="time" type="range" min="0" max="119" value="0" style="accent-color:#98ebd6;width:60%"><small>7.2 s</small></div><figcaption class="row"><small id="source"></small><button id="save">PNG ↓</button><button id="gif" class="primary">GIF 保存 ↓</button></figcaption></figure>
 <aside><div class="row"><label>OBSERVATION</label><div><button id="prev" aria-label="前の原宇宙">←</button> <button id="next" aria-label="次の原宇宙">→</button></div></div>
-<h2 id="name"></h2><div class="row"><small id="state" class="accent" aria-live="polite"></small><button id="copy">HEX コピー</button></div><code id="hex"></code>
+<h2 id="name"></h2><small id="kind" style="display:block;margin-bottom:9px"></small><div class="row"><small id="state" class="accent" aria-live="polite"></small><button id="copy">HEX コピー</button></div><code id="hex"></code>
 <section><div class="row"><label>BIT MAP / 16 × 16</label><small id="pos">000 — 255</small></div>
 <div id="grid"></div>
 <p>左上が先頭ビット。マスを選ぶと原宇宙のその位置だけが反転する。同じマスをもう一度選ぶと元に戻る。</p>
 <div class="row"><button id="back">‹ 前の分岐</button><button class="primary" id="reset">原宇宙</button><button id="forward">次の分岐 ›</button></div></section>
-<details><summary style="margin-top:18px;cursor:pointer;color:#a2b5b7">描画の仕組み</summary><p>32 バイトを光の輪の振幅・位相・色に割り当て、4次元空間の曲線群を XW・YZ 平面で回転させ、奥行きを加味して平面に投影する。GIF は表示位置から1周分を保存。反転した世界は計算上の仮想分岐。追加した入力はこのタブを閉じると消える。</p></details>
-</aside></main><footer><span>QUANTUM ATLAS　 /　 4D PROJECTION</span><span>256 BITS　·　GIF 512² · PNG 1500²</span></footer></div>
+<section id="mixbox" hidden><div class="row"><label for="mix">生成パラメータの補間</label><b id="amount"></b></div><input type="range" id="mix" min="0" max="100" value="100" style="width:100%;accent-color:#98ebd6"><div class="row"><small>原宇宙</small><small>分岐先の HEX</small></div></section><details><summary style="margin-top:18px;cursor:pointer;color:#a2b5b7">描画の仕組み</summary><p>原宇宙と分岐先の各 HEX から SHA-256 とカウンタで160個の数値を作る。各曲線は16次までのフーリエ級数を4軸で合成し、座標に応じてねじる。平均次数は振幅で重み付けした次数。補間中の HEX は分岐先を示す。中間の形は両端の数値を混ぜて再計算した仮想状態。4次元空間の曲線群を XW・YZ 平面で回転させ、奥行きを加味して平面に投影する。GIF は表示位置から1周分を保存。反転した世界は計算上の仮想分岐。追加した入力はこのタブを閉じると消える。</p></details>
+</aside></main><footer><span>QUANTUM ATLAS　 /　 4D / CONTINUUM</span><span>256 BITS　·　GIF 512² · PNG 1500²</span></footer></div>
 <script>/* gifenc 1.0.3
 The MIT License (MIT)
 Copyright (c) 2017 Matt DesLauriers
@@ -873,39 +873,64 @@ const $=id=>document.getElementById(id), batch={"length":512,"qrn":"113ea903f03f
 function valid(o,n){return o?.length===n && typeof o.qrn==='string' && o.qrn.length===2*n && /^[a-f0-9]+$/i.test(o.qrn) && !/^(.)\1+$/i.test(o.qrn)}
 let roots=[],idx=0,bit=-1,current='';
 const ctx=$('art').getContext('2d');
-function draw(hex){
- const a=hex.match(/../g).map(x=>parseInt(x,16)/255),tau=2*Math.PI,c=bg.getContext('2d');lines=[];
+function draw(a){
+ const tau=2*Math.PI,c=bg.getContext('2d');lines=[];
  c.globalCompositeOperation='source-over';c.fillStyle='#03070d';c.fillRect(0,0,1500,1500);
  c.globalCompositeOperation='lighter';
- const hue=(155+280*a[0]+90*a[1])%360, phase=a.map(x=>tau*x);
+ const hue=(360*a[0]+90*a[1])%360, phase=a.map(x=>tau*x);
  const glow=c.createRadialGradient(750,750,0,750,750,750);
  glow.addColorStop(0,'hsla('+hue+',75%,28%,.23)');glow.addColorStop(1,'transparent');c.fillStyle=glow;c.fillRect(0,0,1500,1500);
  for(let k=1;k<=4200;k++){
- let x=Math.sin(k*17+phase[k%32])*43758,y=Math.cos(k*51+phase[(k+7)%32])*13231,s=k%67?1.2:3;
+ let x=Math.sin(k*17+k*.016)*43758,y=Math.cos(k*51+k*.027)*13231,s=k%67?1.2:3;
  c.fillStyle=k%67?'#afdcff42':'#fff5de99';c.fillRect((x-Math.floor(x))*1500,(y-Math.floor(y))*1500,s,s)}
- const m=2+Math.floor(a[2]*6),n=3+Math.floor(a[3]*7);
- for(let j=0;j<152;j++){
- const u=j/151,v=u*tau, q=phase[4]+v*(.45+a[5]),w=phase[6]-v*(.6+a[7]);
- const p=new Float32Array(4*360);
- for(let i=0;i<360;i++){
- let t=tau*i/360, r=350+180*(u-.5)+(65+80*a[8])*Math.sin(m*t+q)+(30+52*a[9])*Math.cos(n*t+w);
- for(let l=0;l<5;l++)r+=(7+18*a[10+l])*Math.sin((l+2)*t+phase[15+l]+v*(a[20+l]*4-2));
- let angle=t+.28*Math.sin(2*t+phase[25]+v*a[26])+.19*Math.sin(m*t+phase[27]-v*a[28]);
- p.set([.94*r*Math.cos(angle)+65*Math.sin(v+phase[29]),.94*r*Math.sin(angle)+65*Math.cos(v+phase[30]),(210+95*a[7])*Math.sin(3*t+q)+105*Math.cos(n*t+w),(220+85*a[8])*Math.cos(2*t+w)+95*Math.sin(m*t+q)],4*i);
+ // Each row gives the weight, ribbon twist, and four phases of a Fourier mode.
+ const modes=[];
+ for(let k=1;k<=16;k++){
+   const t=32+(k-1)*8;
+   const bell=(mu,s)=>Math.exp(-.5*((k-mu)/s)**2);
+   const amp=(.24+a[t])*(bell(1+7*a[2]**2,.38+1.7*a[3]**2)+(.2+a[4])*bell(2+12*a[5],.42+1.45*a[6]**2)+.06/k);
+   modes.push([amp,(a[t+1]-.5)*(.6+8*a[7]**2),...a.slice(t+2,t+8).map(x=>x*tau)]);
  }
- lines.push([p,'hsla('+(hue+(100+120*a[31])*u)+',88%,65%,'+(j%23?.245:.65)+')',j%23?1.45:2.8])
+ const M=480,N=144;
+ let radius=0;
+ for(let j=0;j<N;j++){
+  const u=j/(N-1),v=u-.5,p=new Float64Array(M*4);
+  for(let k=1;k<=modes.length;k++){
+   const [amp,twist,P,Q,R,S,L,H]=modes[k-1];
+   const w=amp*(1+.68*Math.sin(v*(1+8*a[8])+L)*a[9]);
+   const d=tau*k/M,cs=Math.cos(d),sn=Math.sin(d);
+   const ph=[P,Q,R,S];
+   for(let b=0;b<4;b++){
+    const angle=ph[b]+v*twist+v*(a[10+b]-.5)*3*Math.cos(H+b);
+    let x=w*Math.cos(angle),y=w*Math.sin(angle);
+    for(let i=b;i<p.length;i+=4){p[i]+=x;const z=x*cs-y*sn;y=x*sn+y*cs;x=z}
+   }
+  }
+  const bend=1.7*a[14]**2,fold=1.45*a[15]**2;
+  for(let i=0;i<p.length;i+=4){
+   const x=p[i],y=p[i+1],z=p[i+2],w=p[i+3];
+   const h=bend*Math.sin(z+phase[16])+v*(a[17]-.5)*3, q=fold*Math.sin(x+phase[18]);
+   const C=Math.cos(h),S=Math.sin(h),A=Math.cos(q),B=Math.sin(q);
+   p[i]=x*C-y*S;p[i+1]=x*S+y*C;p[i+2]=z*A-w*B;p[i+3]=z*B+w*A;
+   radius=Math.max(radius,Math.sqrt(x*x+y*y+z*z+w*w));
+  }
+  const hueAt=hue+(50+195*a[19])*u+52*Math.sin(u*6+phase[20]);
+  lines.push([p,'hsla('+hueAt+',88%,64%,'+(.135+.16*Math.pow(Math.cos(u*12+phase[21]),4))+')',1.5+.9*Math.cos(u*15+phase[22])**6])
  }
+ for(const [p] of lines)for(let i=0;i<p.length;i++)p[i]*=750/(radius+1e-9);
+ sway=.35+1.05*a[23];offset=phase[24];drift=1.25*(a[25]-.5);
+ $('kind').textContent='4D   /   Σ 16   ·   '+(modes.reduce((s,m,i)=>s+(i+1)*m[0],0)/modes.reduce((s,m)=>s+m[0],0)).toFixed(2)+' 平均次数';
 }
 let lines=[],frame=0,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,busy=false;
 const bg=document.createElement('canvas');bg.width=bg.height=1500;
 function render(c,f){
- const t=f*Math.PI/60,co=Math.cos(t),si=Math.sin(t),d=.86*Math.sin(t),h=Math.cos(d),g=Math.sin(d);
+ const r=f*Math.PI/60,t=r+drift*Math.sin(r),co=Math.cos(t),si=Math.sin(t),d=sway*Math.sin(t+offset),h=Math.cos(d),g=Math.sin(d);
  c.save();c.scale(c.canvas.width/1500,c.canvas.width/1500);c.drawImage(bg,0,0);c.globalCompositeOperation='lighter';
  for(const [p,color,width] of lines){
  c.beginPath();
  for(let i=0;i<p.length;i+=4){
  let x=p[i],y=p[i+1],z=p[i+2],w=p[i+3];
- let k=.91/(1+(.14*(x*si+w*co)+.11*(y*g+z*h))/700);
+ let k=.91/(1+(.10*(x*si+w*co)+.10*(y*g+z*h))/700);
  c.lineTo(750+k*(x*co-w*si),750+k*(y*h-z*g))
  }
  c.closePath();c.strokeStyle=color;c.lineWidth=width;c.stroke()
@@ -935,15 +960,34 @@ $('gif').onclick=async()=>{
  if(i%3===0){btn.textContent=Math.round(i/1.2)+'%';await new Promise(r=>setTimeout(r,5))}
  }
  encoder.finish();
- const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([encoder.bytesView()],{type:'image/gif'}));link.download='atlas-'+seed+'.gif';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([encoder.bytesView()],{type:'image/gif'}));link.download=filename()+'.gif';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
  }catch(e){alert('GIF生成失敗 '+e.message)}
  finally{btn.textContent='GIF 保存 ↓';busy=false;$('atlas').inert=false}
 };
-function expose(i,b=-1){
+let drift=0,sway=1,offset=0;
+let from,to;
+async function coefficients(hex){
+ const data=Uint8Array.from(hex.match(/../g),x=>parseInt(x,16));
+ const blocks=await Promise.all(Array.from({length:20},(_,k)=>crypto.subtle.digest('SHA-256',new Uint8Array([...data,k]))));
+ return blocks.flatMap(b=>Array.from({length:8},(_,j)=>new DataView(b).getUint32(4*j)/4294967296))
+}
+function rebuild(){
+ const t=Number($('mix').value)/100;
+ $('amount').textContent=Math.round(100*t)+'%';
+ draw(from.map((x,i)=>x*(1-t)+to[i]*t));paint();
+}
+$('mix').oninput=rebuild;
+function filename(){return 'atlas-'+current+(bit>=0&&$('mix').value!=='100'?'-bit'+bit+'-mix'+$('mix').value:'')}
+async function expose(i,b=-1){
  $('atlas').hidden=true;
  const root=roots[i];if(!valid(root,32)){gate('無効なデータ');return}
  idx=i;bit=b;current=(BigInt('0x'+root.qrn)^(b<0?0n:1n<<BigInt(255-b))).toString(16).padStart(64,'0');
- draw(current);paint();
+ try{
+ const endpoints=await Promise.all([root.qrn,current].map(coefficients));
+ [from,to]=endpoints;
+ $('mixbox').hidden=b<0;$('mix').value=100;
+ rebuild();
+ }catch{gate('描画用の値を生成できないため HTTPS またはローカルファイルで開いてください。');return}
  $('name').textContent='Universe '+String(i+1).padStart(2,'0');
  $('source').textContent=i<16?'LfD / 収録 '+(i+1)+' of 16':'手動入力 / 出所未確認';
  $('state').textContent=b<0?'原宇宙　/　ORIGIN':'仮想分岐　/　BIT '+String(b).padStart(3,'0');
@@ -960,7 +1004,7 @@ $('next').onclick=()=>expose((idx+1)%roots.length);
 $('forward').onclick=()=>expose(idx,(bit+1)%256);
 $('back').onclick=()=>expose(idx,bit<=0?255:bit-1);
 $('reset').onclick=()=>expose(idx);
-$('save').onclick=()=>{let a=document.createElement('a');let full=document.createElement('canvas');full.width=full.height=1500;render(full.getContext('2d'),frame);a.href=full.toDataURL();a.download='atlas-'+current+'.png';a.click()};
+$('save').onclick=()=>{let a=document.createElement('a');let full=document.createElement('canvas');full.width=full.height=1500;render(full.getContext('2d'),frame);a.href=full.toDataURL();a.download=filename()+'.png';a.click()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(current);$('copy').textContent='コピー済み'}catch{window.prompt('HEX',current)}};
 $('add').onclick=()=>{$('input').value='';gate()};
 $('cancel').onclick=()=>expose(0);
