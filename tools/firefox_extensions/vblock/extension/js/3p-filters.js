@@ -30,6 +30,9 @@ const obsoleteTemplateString = i18n$('3pExternalListObsolete');
 const recentlyUpdated = 1 * 60 * 60 * 1000; // 1 hour
 
 let listsetDetails = {};
+let updateRevision = 0;
+let consentRevision = 0;
+let renderRevision = 0;
 
 /******************************************************************************/
 
@@ -39,6 +42,7 @@ onBroadcast(msg => {
         updateAssetStatus(msg);
         break;
     case 'assetsUpdated':
+        updateRevision++;
         dom.cl.remove(dom.body, 'updating');
         renderWidgets();
         break;
@@ -79,6 +83,9 @@ const i18nGroupName = name => {
 /******************************************************************************/
 
 const renderFilterLists = ( ) => {
+    const revision = ++renderRevision;
+    const updateAtRequest = updateRevision;
+    const consentAtRequest = consentRevision;
     // Assemble a pretty list name if possible
     const listNameFromListKey = listkey => {
         const list = listsetDetails.current[listkey] || listsetDetails.available[listkey];
@@ -114,7 +121,6 @@ const renderFilterLists = ( ) => {
         let elem = qs$(listEntry, ':scope > .detailbar a.content');
         dom.attr(elem, 'href', 'asset-viewer.html?url=' + encodeURIComponent(listkey));
         dom.attr(elem, 'type', 'text/html');
-        dom.cl.remove(listEntry, 'toRemove');
         if ( listDetails.supportName ) {
             elem = qs$(listEntry, ':scope > .detailbar a.support');
             dom.attr(elem, 'href', listDetails.supportURL || '#');
@@ -220,6 +226,11 @@ const renderFilterLists = ( ) => {
     };
 
     const onListsReceived = response => {
+        // A delayed getLists response can predate a click or completion event.
+        if ( !response || revision !== renderRevision ) { return; }
+        if ( consentAtRequest !== consentRevision || qs$('#allowRemoteLists').disabled ) {
+            response.allowRemoteLists = qs$('#allowRemoteLists').checked;
+        }
         // Store in global variable
         listsetDetails = response;
         hashFromListsetDetails();
@@ -300,7 +311,9 @@ const renderFilterLists = ( ) => {
             listsetDetails.suspendUntilListsAreLoaded === true;
 
         // https://github.com/gorhill/uBlock/issues/2394
-        dom.cl.toggle(dom.body, 'updating', listsetDetails.isUpdating);
+        if ( updateAtRequest === updateRevision ) {
+            dom.cl.toggle(dom.body, 'updating', listsetDetails.isUpdating);
+        }
 
         renderWidgets();
     };
@@ -317,17 +330,16 @@ const renderFilterLists = ( ) => {
 const renderWidgets = ( ) => {
     const online = qs$('#allowRemoteLists').checked;
     qs$('#autoUpdate').disabled = !online;
-    qs$('#buttonUpdate').disabled = !online;
     dom.cl.toggle(dom.body, 'offline', !online);
     const updating = dom.cl.has(dom.body, 'updating');
-    const hasObsolete = qs$('#lists .listEntry.checked.obsolete:not(.toRemove)') !== null;
-    dom.cl.toggle('#buttonApply', 'disabled',
-        filteringSettingsHash === hashFromCurrentFromSettings()
-    );
-    dom.cl.toggle('#buttonUpdate', 'active', updating);
-    dom.cl.toggle('#buttonUpdate', 'disabled',
-        updating === false && hasObsolete === false
-    );
+    const working = dom.cl.has(dom.body, 'working');
+    const apply = qs$('#buttonApply');
+    const update = qs$('#buttonUpdate');
+    apply.disabled = working || filteringSettingsHash === hashFromCurrentFromSettings();
+    update.disabled = working || updating || !online || qs$('#allowRemoteLists').disabled;
+    dom.cl.toggle(apply, 'disabled', apply.disabled);
+    dom.cl.toggle(update, 'disabled', update.disabled);
+    dom.cl.toggle(update, 'active', updating);
 };
 
 /******************************************************************************/
@@ -551,6 +563,7 @@ const onPurgeClicked = ev => {
     // https://github.com/gorhill/uBlock/issues/1733
     //   An external filter list must not be marked as obsolete, they will
     //   always be fetched anyways if there is no cached copy.
+    updateRevision++;
     dom.cl.add(dom.body, 'updating');
     dom.cl.add(liEntry, 'obsolete');
 
@@ -587,8 +600,6 @@ const selectFilterLists = async ( ) => {
                 break;
             }
         }
-        dom.cl.remove(textarea.closest('.expandable'), 'expanded');
-        textarea.value = '';
         return after.join('\n');
     })();
 
@@ -633,7 +644,7 @@ const selectFilterLists = async ( ) => {
 
     hashFromListsetDetails();
 
-    await vAPI.messaging.send('dashboard', {
+    return vAPI.messaging.send('dashboard', {
         what: 'applyFilterListSelection',
         toSelect,
         toImport,
@@ -643,41 +654,66 @@ const selectFilterLists = async ( ) => {
 
 /******************************************************************************/
 
-const buttonApplyHandler = async ( ) => {
-    await selectFilterLists();
+const runAction = async update => {
+    const button = qs$(update ? '#buttonUpdate' : '#buttonApply');
+    if ( !listsetDetails || button.disabled ) { return; }
     dom.cl.add(dom.body, 'working');
     dom.cl.remove('#lists .listEntry.stickied', 'stickied');
     renderWidgets();
-    await vAPI.messaging.send('dashboard', { what: 'reloadAllFilters' });
-    dom.cl.remove(dom.body, 'working');
+    try {
+        // Apply pending edits even if the update fetches no new data.
+        if ( self.hasUnsavedData() ) {
+            const textarea = qs$('#lists [data-role="import"].expanded textarea');
+            const draft = textarea?.value;
+            const selected = await selectFilterLists();
+            if ( selected !== true || await vAPI.messaging.send('dashboard', {
+                what: 'reloadAllFilters',
+            }) !== true ) {
+                filteringSettingsHash = 'retry';
+                return;
+            }
+            if ( textarea && textarea.value === draft ) {
+                dom.cl.remove(textarea.closest('.expandable'), 'expanded');
+                textarea.value = '';
+            }
+        }
+        if ( update && listsetDetails.allowRemoteLists ) {
+            updateRevision++;
+            dom.cl.add(dom.body, 'updating');
+            renderWidgets();
+            const started = await vAPI.messaging.send('dashboard', { what: 'updateNow' });
+            if ( started !== true ) { dom.cl.remove(dom.body, 'updating'); }
+        }
+    } finally {
+        dom.cl.remove(dom.body, 'working');
+        renderWidgets();
+    }
 };
 
-dom.on('#buttonApply', 'click', ( ) => { buttonApplyHandler(); });
-
-/******************************************************************************/
-
-const buttonUpdateHandler = async ( ) => {
-    if ( !listsetDetails.allowRemoteLists ) { return; }
-    dom.cl.remove('#lists .listEntry.stickied', 'stickied');
-    await selectFilterLists();
-    dom.cl.add(dom.body, 'updating');
-    renderWidgets();
-    vAPI.messaging.send('dashboard', { what: 'updateNow' });
-};
-
-dom.on('#buttonUpdate', 'click', ( ) => { buttonUpdateHandler(); });
+dom.on('#buttonApply', 'click', ( ) => { runAction(false); });
+dom.on('#buttonUpdate', 'click', ( ) => { runAction(true); });
 
 /******************************************************************************/
 
 dom.on('#allowRemoteLists', 'change', async ev => {
     const box = ev.target;
+    consentRevision++;
     box.disabled = true;
-    const enabled = await vAPI.messaging.send('dashboard', {
-        what: 'allowRemoteLists', value: box.checked,
-    });
-    listsetDetails.allowRemoteLists = box.checked = enabled === true;
-    box.disabled = false;
     renderWidgets();
+    try {
+        const enabled = await vAPI.messaging.send('dashboard', {
+            what: 'allowRemoteLists', value: box.checked,
+        });
+        listsetDetails.allowRemoteLists = box.checked = enabled === true;
+        consentRevision++;
+        if ( !box.checked ) {
+            updateRevision++;
+            dom.cl.remove(dom.body, 'updating');
+        }
+    } finally {
+        box.disabled = false;
+        renderWidgets();
+    }
 });
 
 const userSettingCheckboxChanged = event => {
@@ -784,6 +820,7 @@ const toggleListExpansion = which => {
             dom.cl.add(`#lists > .listEntries [data-key="${CSS.escape(which)}"]`, 'expanded');
         }
     }
+    renderWidgets();
     vAPI.localStorage.setItem('expandedListSet', Array.from(expandedListSet));
     vAPI.localStorage.removeItem('hideUnusedFilterLists');
 };
@@ -820,6 +857,7 @@ dom.on('#lists', 'click', '[data-role="import"] > .detailbar .listname', ev => {
     const expandable = ev.target.closest('.listEntry');
     if ( expandable === null ) { return; }
     dom.cl.toggle(expandable, 'expanded');
+    renderWidgets();
     ev.preventDefault();
 });
 

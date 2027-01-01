@@ -112,7 +112,7 @@ async function onMessage(request, sender) {
 
     case 'reloadAllFilters':
         await µb.loadFilterLists();
-        return;
+        return true;
 
     case 'scriptlet': {
         if ( request.scriptlet !== 'dom-inspector' ) { return; }
@@ -122,7 +122,8 @@ async function onMessage(request, sender) {
     }
 
     case 'applyFilterListSelection':
-        return µb.applyFilterListSelection(request);
+        await µb.applyFilterListSelection(request);
+        return true;
 
     case 'clickToLoad':
         return clickToLoad(request, sender);
@@ -1096,8 +1097,11 @@ async function onMessage(request) {
         return replaceUserData(request);
 
     case 'updateNow':
-        µb.scheduleAssetUpdater({ now: true, fetchDelay: 100, auto: true });
-        break;
+        if ( !µb.allowRemoteLists ) { return false; }
+        // Expire timestamps only. Keep cached content if the fetch fails.
+        await io.purge(µb.selectedFilterLists.filter(key => key !== µb.userFiltersPath));
+        await µb.scheduleAssetUpdater({ now: true, fetchDelay: 100, auto: true });
+        return µb.allowRemoteLists;
 
     case 'writeHiddenSettings':
         µb.changeHiddenSettings(µb.hiddenSettingsFromString(request.content));

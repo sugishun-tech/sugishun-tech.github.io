@@ -897,7 +897,16 @@ onBroadcast(msg => {
     const { promise, resolve } = Promise.withResolvers();
     const { pendingPromise } = loadFilterLists;
     loadFilterLists.pendingPromise = promise;
-    await pendingPromise;
+    try {
+        await pendingPromise;
+        await reloadFilters.call(this);
+    } finally {
+        // A failed reload must not block all subsequent requests.
+        resolve();
+    }
+};
+
+async function reloadFilters() {
 
     const elapsed = ( ) => `${Date.now() - t0} ms`;
     const t0 = Date.now();
@@ -990,8 +999,7 @@ onBroadcast(msg => {
 
     µb.selfieManager.destroy();
     µb.compiledFormatChanged = false;
-    resolve();
-};
+}
 
 /******************************************************************************/
 
